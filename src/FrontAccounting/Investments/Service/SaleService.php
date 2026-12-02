@@ -7,10 +7,12 @@ use Ksfraser\Investment\Engine\JournalEntryBuilder;
 use ksfraser\FrontAccounting\Investments\DAO\ContributionDAO;
 use ksfraser\FrontAccounting\Investments\DAO\GLMappingDAO;
 use ksfraser\FrontAccounting\Investments\DAO\HoldingDAO;
+use ksfraser\FrontAccounting\Investments\DAO\InvTransDAO;
 use ksfraser\FrontAccounting\Investments\DAO\PlanDAO;
 use ksfraser\FrontAccounting\Investments\DAO\SecurityDAO;
 use ksfraser\FrontAccounting\Investments\DAO\WithdrawalDAO;
 use ksfraser\FrontAccounting\Investments\DTO\SaleDTO;
+use ksfraser\FrontAccounting\Investments\DTO\InvTransDTO;
 use ksfraser\FrontAccounting\Investments\DTO\WithdrawalDTO;
 
 /**
@@ -34,6 +36,7 @@ class SaleService
     private $withdrawalDao;
     private $securityDao;
     private $journalBuilder;
+    private $invTransDao;
 
     public function __construct(
         PlanDAO $planDao = null,
@@ -41,7 +44,8 @@ class SaleService
         JournalPostingService $poster = null,
         HoldingDAO $holdingDao = null,
         WithdrawalDAO $withdrawalDao = null,
-        SecurityDAO $securityDao = null
+        SecurityDAO $securityDao = null,
+        InvTransDAO $invTransDao = null
     ) {
         $this->planDao      = $planDao ?: new PlanDAO();
         $this->glMapping    = $glMapping ?: new GLMappingDAO();
@@ -50,6 +54,7 @@ class SaleService
         $this->withdrawalDao= $withdrawalDao ?: new WithdrawalDAO();
         $this->securityDao  = $securityDao ?: new SecurityDAO();
         $this->journalBuilder = new JournalEntryBuilder();
+        $this->invTransDao  = $invTransDao ?: new InvTransDAO();
     }
 
     public function create(SaleDTO $dto): array
@@ -175,6 +180,21 @@ class SaleService
             'realized_gain_loss' => $realizedGainLoss,
             'gl_trans_id' => $transNo, 'withdrawal_id' => $withdrawalId,
         ]);
+
+        // Record in the investment transaction register.
+        $this->invTransDao->create(new InvTransDTO([
+            'plan_id'       => $dto->plan_id,
+            'security_id'   => $dto->security_id,
+            'symbol'        => $dto->symbol,
+            'sub_type'      => 'sale',
+            'quantity'      => $dto->quantity,
+            'price'         => $dto->price,
+            'amount'        => $dto->proceeds,
+            'gl_trans_type' => ST_JOURNAL,
+            'gl_trans_no'   => $transNo,
+            'trans_date'    => $dto->sale_date,
+            'memo'          => 'Sale ' . $dto->symbol,
+        ]));
 
         return [
             'success' => true,

@@ -6,8 +6,10 @@ namespace ksfraser\FrontAccounting\Investments\Service;
 use Ksfraser\Investment\Engine\JournalEntryBuilder;
 use ksfraser\FrontAccounting\Investments\DAO\GLMappingDAO;
 use ksfraser\FrontAccounting\Investments\DAO\HoldingDAO;
+use ksfraser\FrontAccounting\Investments\DAO\InvTransDAO;
 use ksfraser\FrontAccounting\Investments\DAO\PlanDAO;
 use ksfraser\FrontAccounting\Investments\DAO\SecurityDAO;
+use ksfraser\FrontAccounting\Investments\DTO\InvTransDTO;
 use ksfraser\FrontAccounting\Investments\DTO\TransferDTO;
 
 /**
@@ -31,13 +33,15 @@ class TransferService
     private $holdingDao;
     private $securityDao;
     private $journalBuilder;
+    private $invTransDao;
 
     public function __construct(
         PlanDAO $planDao = null,
         GLMappingDAO $glMapping = null,
         JournalPostingService $poster = null,
         HoldingDAO $holdingDao = null,
-        SecurityDAO $securityDao = null
+        SecurityDAO $securityDao = null,
+        InvTransDAO $invTransDao = null
     ) {
         $this->planDao     = $planDao ?: new PlanDAO();
         $this->glMapping   = $glMapping ?: new GLMappingDAO();
@@ -45,6 +49,7 @@ class TransferService
         $this->holdingDao  = $holdingDao ?: new HoldingDAO();
         $this->securityDao = $securityDao ?: new SecurityDAO();
         $this->journalBuilder = new JournalEntryBuilder();
+        $this->invTransDao  = $invTransDao ?: new InvTransDAO();
     }
 
     public function create(TransferDTO $dto): array
@@ -191,6 +196,34 @@ class TransferService
             'source_gl_trans_id' => $sourceTransNo,
             'destination_gl_trans_id' => $destTransNo,
         ]);
+
+        // Record both legs of the transfer in the investment transaction register.
+        $this->invTransDao->create(new InvTransDTO([
+            'plan_id'       => $dto->source_plan_id,
+            'security_id'   => $dto->security_id,
+            'symbol'        => $dto->symbol,
+            'sub_type'      => 'transfer_out',
+            'quantity'      => $dto->quantity,
+            'price'         => $dto->price,
+            'amount'        => $transferValue,
+            'gl_trans_type' => ST_JOURNAL,
+            'gl_trans_no'   => $sourceTransNo,
+            'trans_date'    => $dto->transfer_date,
+            'memo'          => 'Transfer out ' . $dto->symbol,
+        ]));
+        $this->invTransDao->create(new InvTransDTO([
+            'plan_id'       => $dto->destination_plan_id,
+            'security_id'   => $dto->security_id,
+            'symbol'        => $dto->symbol,
+            'sub_type'      => 'transfer_in',
+            'quantity'      => $dto->quantity,
+            'price'         => $dto->price,
+            'amount'        => $transferValue,
+            'gl_trans_type' => ST_JOURNAL,
+            'gl_trans_no'   => $destTransNo,
+            'trans_date'    => $dto->transfer_date,
+            'memo'          => 'Transfer in ' . $dto->symbol,
+        ]));
 
         return [
             'success' => true,

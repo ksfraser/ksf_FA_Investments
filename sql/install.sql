@@ -151,6 +151,32 @@ CREATE TABLE IF NOT EXISTS `0_ksf_investment_holdings` (
     KEY `security_id` (`security_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+-- Investment transaction register (inv_trans): one row per investment
+-- transaction (purchase, sale, transfer, dividend, split, reverse-split,
+-- cancel, revaluation). Links back to the FA gl_trans counter via
+-- gl_trans_type/gl_trans_no so the balanced double-entry lives in native FA
+-- while investment-specific dimensions live here. Module-owned -> clean
+-- backup/delete on deactivation/uninstall.
+CREATE TABLE IF NOT EXISTS `0_ksf_investment_inv_trans` (
+    `inv_trans_id` int(11) NOT NULL AUTO_INCREMENT,
+    `plan_id` int(11) NOT NULL DEFAULT '0',
+    `security_id` int(11) DEFAULT NULL,
+    `symbol` varchar(20) NOT NULL DEFAULT '',
+    `sub_type` varchar(30) NOT NULL DEFAULT '', -- purchase|sale|transfer|dividend|split|reverse_split|cancel|revaluation
+    `quantity` decimal(18,6) NOT NULL DEFAULT '0.000000',
+    `price` decimal(18,6) NOT NULL DEFAULT '0.000000',
+    `amount` decimal(18,6) NOT NULL DEFAULT '0.000000',
+    `gl_trans_type` smallint(6) NOT NULL DEFAULT '0',
+    `gl_trans_no` int(11) NOT NULL DEFAULT '0',
+    `trans_date` date NOT NULL DEFAULT '0000-00-00',
+    `memo` varchar(255) NOT NULL DEFAULT '',
+    PRIMARY KEY (`inv_trans_id`),
+    KEY `plan_id` (`plan_id`),
+    KEY `security_id` (`security_id`),
+    KEY `gl_trans` (`gl_trans_type`, `gl_trans_no`),
+    KEY `trans_date` (`trans_date`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 -- Contributions
 CREATE TABLE IF NOT EXISTS `0_ksf_investment_contributions` (
     `contribution_id` int(11) NOT NULL AUTO_INCREMENT,

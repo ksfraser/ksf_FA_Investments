@@ -29,6 +29,8 @@
 | FR-INV-018 | Allow negative balance flag | `DAO/PlanDAO.php`, `Service/PlanService.php`, `Service/PurchaseService.php` | UT-INV-018-001-001 | Covered |
 | FR-INV-019 | Investment sale | `Controller/SaleTabController.php`, `Service/SaleService.php`, `DTO/SaleDTO.php` | UT-INV-019-001-001 | Covered |
 | FR-INV-020 | Asset transfer between accounts | `Controller/TransferTabController.php`, `Service/TransferService.php`, `DTO/TransferDTO.php` | UT-INV-020-001-001 | Covered |
+| FR-INV-021 | Investment transaction register (inv_trans) | `DAO/InvTransDAO.php`, `Service/InvTransService.php`, `DTO/InvTransDTO.php` | UT-INV-021-001-001 | Covered |
+| FR-INV-022 | Security price management | `Controller/PricesTabController.php`, `DAO/SecurityPriceDAO.php`, `DAO/SecurityDAO.php` | UT-INV-022-001-001 | Covered |
 
 ---
 

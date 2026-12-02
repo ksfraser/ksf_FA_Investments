@@ -10,6 +10,7 @@
 // FA environment stubs.
 defined('TB_PREF') || define('TB_PREF', '0_');
 defined('ST_JOURNAL') || define('ST_JOURNAL', 0);
+$GLOBALS['db'] = null;
 
 if (!function_exists('db_query')) {
     function db_query($sql, $err_msg = '')
@@ -31,6 +32,14 @@ if (!function_exists('db_insert_id')) {
 }
 if (!function_exists('mysqli_real_escape_string')) {
     function mysqli_real_escape_string($db, $string)
+    {
+        return addslashes($string);
+    }
+}
+
+// Test-safe SQL escape helper (not a built-in, so it can be defined/stubbed).
+if (!function_exists('ksf_inv_escape')) {
+    function ksf_inv_escape($string)
     {
         return addslashes($string);
     }

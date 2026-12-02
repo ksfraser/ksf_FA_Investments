@@ -9,6 +9,7 @@ use ksfraser\FrontAccounting\Investments\DAO\GLMappingDAO;
 use ksfraser\FrontAccounting\Investments\DAO\HoldingDAO;
 use ksfraser\FrontAccounting\Investments\DAO\WithdrawalDAO;
 use ksfraser\FrontAccounting\Investments\DAO\SecurityDAO;
+use ksfraser\FrontAccounting\Investments\DAO\InvTransDAO;
 use ksfraser\FrontAccounting\Investments\Service\JournalPostingService;
 use ksfraser\FrontAccounting\Investments\DTO\SaleDTO;
 use PHPUnit\Framework\TestCase;
@@ -42,8 +43,10 @@ class SaleServiceTest extends TestCase
         $withdrawalDao = $this->createMock(WithdrawalDAO::class);
         $withdrawalDao->method('create')->willReturn(7);
         $securityDao = $this->createMock(SecurityDAO::class);
+        $invTransDao = $this->createMock(InvTransDAO::class);
+        $invTransDao->expects($this->once())->method('create')->willReturn(11);
 
-        $service = new SaleService($planDao, $glMapping, $poster, $holdingDao, $withdrawalDao, $securityDao);
+        $service = new SaleService($planDao, $glMapping, $poster, $holdingDao, $withdrawalDao, $securityDao, $invTransDao);
         $dto = new SaleDTO([
             'plan_id' => 1, 'security_id' => 3, 'symbol' => 'RY.TO',
             'quantity' => 20.0, 'price' => 12.0, 'proceeds' => 240.0,
@@ -73,8 +76,10 @@ class SaleServiceTest extends TestCase
         $poster->expects($this->never())->method('postJournal');
         $withdrawalDao = $this->createMock(WithdrawalDAO::class);
         $securityDao = $this->createMock(SecurityDAO::class);
+        $invTransDao = $this->createMock(InvTransDAO::class);
+        $invTransDao->expects($this->never())->method('create');
 
-        $service = new SaleService($planDao, $glMapping, $poster, $holdingDao, $withdrawalDao, $securityDao);
+        $service = new SaleService($planDao, $glMapping, $poster, $holdingDao, $withdrawalDao, $securityDao, $invTransDao);
         $dto = new SaleDTO([
             'plan_id' => 1, 'security_id' => 3, 'symbol' => 'RY.TO',
             'quantity' => 20.0, 'price' => 12.0, 'proceeds' => 240.0,
@@ -97,8 +102,10 @@ class SaleServiceTest extends TestCase
         $poster->expects($this->never())->method('postJournal');
         $withdrawalDao = $this->createMock(WithdrawalDAO::class);
         $securityDao = $this->createMock(SecurityDAO::class);
+        $invTransDao = $this->createMock(InvTransDAO::class);
+        $invTransDao->expects($this->never())->method('create');
 
-        $service = new SaleService($planDao, $glMapping, $poster, $holdingDao, $withdrawalDao, $securityDao);
+        $service = new SaleService($planDao, $glMapping, $poster, $holdingDao, $withdrawalDao, $securityDao, $invTransDao);
         $dto = new SaleDTO([
             'plan_id' => 1, 'security_id' => 3, 'symbol' => 'RY.TO',
             'quantity' => 5.0, 'price' => 12.0, 'proceeds' => 60.0,

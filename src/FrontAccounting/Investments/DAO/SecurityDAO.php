@@ -90,4 +90,37 @@ class SecurityDAO
         $row = db_fetch_assoc($res);
         return (int) $row['c'];
     }
+
+    /**
+     * Latest price per symbol, optionally filtered by symbol.
+     *
+     * @param string $symbol
+     * @param int    $limit
+     * @param int    $offset
+     * @return array<int, array<string, mixed>>
+     * @since 2.4.3-1
+     * @BABOK Related: FR-INV-022
+     */
+    public function getLatestPrices(string $symbol = '', int $limit = 20, int $offset = 0): array
+    {
+        $where = '';
+        if ($symbol !== '') {
+            $where = "WHERE symbol = '" . mysqli_real_escape_string($GLOBALS['db'], $symbol) . "'";
+        }
+        $sql = "SELECT sp.* FROM {$this->table} sp
+            INNER JOIN (
+                SELECT symbol, MAX(date_) AS max_date
+                FROM " . TB_PREF . "ksf_investment_security_prices
+                {$where}
+                GROUP BY symbol
+            ) latest ON sp.symbol = latest.symbol AND sp.date_ = latest.max_date
+            ORDER BY sp.symbol
+            LIMIT " . (int) $limit . " OFFSET " . (int) $offset;
+        $res = db_query($sql, 'Could not get latest prices');
+        $rows = [];
+        while ($row = db_fetch_assoc($res)) {
+            $rows[] = $row;
+        }
+        return $rows;
+    }
 }

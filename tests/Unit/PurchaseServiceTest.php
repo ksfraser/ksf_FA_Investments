@@ -10,6 +10,7 @@ use ksfraser\FrontAccounting\Investments\Service\JournalPostingService;
 use ksfraser\FrontAccounting\Investments\DAO\ContributionDAO;
 use ksfraser\FrontAccounting\Investments\DAO\HoldingDAO;
 use ksfraser\FrontAccounting\Investments\DAO\SecurityDAO;
+use ksfraser\FrontAccounting\Investments\DAO\InvTransDAO;
 use ksfraser\FrontAccounting\Investments\DTO\PurchaseDTO;
 use PHPUnit\Framework\TestCase;
 
@@ -36,8 +37,10 @@ class PurchaseServiceTest extends TestCase
         $contribDao = $this->createMock(ContributionDAO::class);
         $holdingDao = $this->createMock(HoldingDAO::class);
         $securityDao = $this->createMock(SecurityDAO::class);
+        $invTransDao = $this->createMock(InvTransDAO::class);
+        $invTransDao->expects($this->never())->method('create');
 
-        $service = new PurchaseService($planDao, $glMapping, $poster, $contribDao, $holdingDao, $securityDao);
+        $service = new PurchaseService($planDao, $glMapping, $poster, $contribDao, $holdingDao, $securityDao, $invTransDao);
         $dto = new PurchaseDTO([
             'plan_id'                  => 1,
             'symbol'                   => 'RY.TO',
@@ -70,8 +73,10 @@ class PurchaseServiceTest extends TestCase
         $holdingDao->method('create')->willReturn(9);
         $securityDao = $this->createMock(SecurityDAO::class);
         $securityDao->method('getBySymbol')->willReturn(['security_id' => 3]);
+        $invTransDao = $this->createMock(InvTransDAO::class);
+        $invTransDao->expects($this->once())->method('create')->willReturn(11);
 
-        $service = new PurchaseService($planDao, $glMapping, $poster, $contribDao, $holdingDao, $securityDao);
+        $service = new PurchaseService($planDao, $glMapping, $poster, $contribDao, $holdingDao, $securityDao, $invTransDao);
         $dto = new PurchaseDTO([
             'plan_id'                  => 1,
             'security_id'              => 3,

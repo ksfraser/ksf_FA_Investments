@@ -21,28 +21,29 @@ class SecurityPriceDAO
     public function upsert(string $symbol, string $date, float $price, string $source): bool
     {
         $sql = "INSERT INTO {$this->table} (symbol, date_, price, source)
-            VALUES ('" . mysqli_real_escape_string($GLOBALS['db'], $symbol) . "',
-                    '" . mysqli_real_escape_string($GLOBALS['db'], $date) . "',
+            VALUES ('" . ksf_inv_escape($symbol) . "',
+                    '" . ksf_inv_escape($date) . "',
                     " . (float) $price . ",
-                    '" . mysqli_real_escape_string($GLOBALS['db'], $source) . "')
+                    '" . ksf_inv_escape($source) . "')
             ON DUPLICATE KEY UPDATE price = VALUES(price), source = VALUES(source)";
         return (bool) db_query($sql, 'Could not upsert security price');
     }
 
     public function getLatest(string $symbol): ?array
     {
-        $sql = "SELECT * FROM {$this->table} WHERE symbol = '" . mysqli_real_escape_string($GLOBALS['db'], $symbol) . "'
+        $sql = "SELECT * FROM {$this->table} WHERE symbol = '" . ksf_inv_escape($symbol) . "'
             ORDER BY date_ DESC LIMIT 1";
         $res = db_query($sql, 'Could not get latest price');
         if (!$res) {
             return null;
         }
-        return db_fetch_assoc($res);
+        $row = db_fetch_assoc($res);
+        return $row ?: null;
     }
 
     public function getHistory(string $symbol, int $limit = 30): array
     {
-        $sql = "SELECT * FROM {$this->table} WHERE symbol = '" . mysqli_real_escape_string($GLOBALS['db'], $symbol) . "'
+        $sql = "SELECT * FROM {$this->table} WHERE symbol = '" . ksf_inv_escape($symbol) . "'
             ORDER BY date_ DESC LIMIT " . (int) $limit;
         $res = db_query($sql, 'Could not get price history');
         $rows = [];

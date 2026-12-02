@@ -7,6 +7,7 @@ use ksfraser\FrontAccounting\Common\App\AbstractAppShell;
 use ksfraser\FrontAccounting\Common\App\TabRegistration;
 use ksfraser\FrontAccounting\Investments\Controller\DashboardTabController;
 use ksfraser\FrontAccounting\Investments\Controller\PlansTabController;
+use ksfraser\FrontAccounting\Investments\Controller\PricesTabController;
 use ksfraser\FrontAccounting\Investments\Controller\PurchaseTabController;
 use ksfraser\FrontAccounting\Investments\Controller\SaleTabController;
 use ksfraser\FrontAccounting\Investments\Controller\SecuritiesTabController;
@@ -44,6 +45,7 @@ class InvestmentAppShell extends AbstractAppShell
             ['key' => 'transfer',     'label' => '&Transfer',      'controller' => TransferTabController::class,     'security' => 'SA_ksf_FA_InvestmentsVIEW'],
             ['key' => 'securities',   'label' => '&Securities',    'controller' => SecuritiesTabController::class,    'security' => 'SA_ksf_FA_InvestmentsVIEW'],
             ['key' => 'tax',          'label' => '&Tax',           'controller' => TaxTabController::class,          'security' => 'SA_ksf_FA_InvestmentsVIEW'],
+            ['key' => 'prices',       'label' => '&Prices',        'controller' => PricesTabController::class,       'security' => 'SA_ksf_FA_InvestmentsVIEW'],
             ['key' => 'setup',        'label' => '&Setup',         'controller' => SetupTabController::class,        'security' => 'SA_ksf_FA_InvestmentsMANAGE'],
         ];
 

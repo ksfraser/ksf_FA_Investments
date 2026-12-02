@@ -27,6 +27,9 @@
 -- 0_ksf_investment_holdings
 -- DROP TABLE IF EXISTS `0_ksf_investment_holdings`;
 
+-- 0_ksf_investment_inv_trans
+-- DROP TABLE IF EXISTS `0_ksf_investment_inv_trans`;
+
 -- 0_ksf_investment_contributions
 -- DROP TABLE IF EXISTS `0_ksf_investment_contributions`;
 

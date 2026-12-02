@@ -8,6 +8,7 @@ use ksfraser\FrontAccounting\Investments\DAO\PlanDAO;
 use ksfraser\FrontAccounting\Investments\DAO\GLMappingDAO;
 use ksfraser\FrontAccounting\Investments\DAO\HoldingDAO;
 use ksfraser\FrontAccounting\Investments\DAO\SecurityDAO;
+use ksfraser\FrontAccounting\Investments\DAO\InvTransDAO;
 use ksfraser\FrontAccounting\Investments\Service\JournalPostingService;
 use ksfraser\FrontAccounting\Investments\DTO\TransferDTO;
 use PHPUnit\Framework\TestCase;
@@ -51,8 +52,13 @@ class TransferServiceTest extends TestCase
             return ++$n;
         });
         $securityDao = $this->createMock(SecurityDAO::class);
+        $invTransDao = $this->createMock(InvTransDAO::class);
+        $invTransDao->expects($this->exactly(2))->method('create')->willReturnCallback(function () {
+            static $n = 100;
+            return ++$n;
+        });
 
-        $service = new TransferService($planDao, $glMapping, $poster, $holdingDao, $securityDao);
+        $service = new TransferService($planDao, $glMapping, $poster, $holdingDao, $securityDao, $invTransDao);
         $dto = new TransferDTO([
             'source_plan_id' => 1, 'destination_plan_id' => 2, 'security_id' => 3,
             'symbol' => 'RY.TO', 'quantity' => 20.0, 'price' => 12.0,
@@ -87,8 +93,13 @@ class TransferServiceTest extends TestCase
             return ++$n;
         });
         $securityDao = $this->createMock(SecurityDAO::class);
+        $invTransDao = $this->createMock(InvTransDAO::class);
+        $invTransDao->expects($this->exactly(2))->method('create')->willReturnCallback(function () {
+            static $n = 100;
+            return ++$n;
+        });
 
-        $service = new TransferService($planDao, $glMapping, $poster, $holdingDao, $securityDao);
+        $service = new TransferService($planDao, $glMapping, $poster, $holdingDao, $securityDao, $invTransDao);
         $dto = new TransferDTO([
             'source_plan_id' => 1, 'destination_plan_id' => 2, 'security_id' => 3,
             'symbol' => 'RY.TO', 'quantity' => 20.0, 'price' => 12.0,
@@ -117,8 +128,10 @@ class TransferServiceTest extends TestCase
         $poster = $this->createMock(JournalPostingService::class);
         $poster->expects($this->never())->method('postJournal');
         $securityDao = $this->createMock(SecurityDAO::class);
+        $invTransDao = $this->createMock(InvTransDAO::class);
+        $invTransDao->expects($this->never())->method('create');
 
-        $service = new TransferService($planDao, $glMapping, $poster, $holdingDao, $securityDao);
+        $service = new TransferService($planDao, $glMapping, $poster, $holdingDao, $securityDao, $invTransDao);
         $dto = new TransferDTO([
             'source_plan_id' => 1, 'destination_plan_id' => 2, 'security_id' => 3,
             'symbol' => 'RY.TO', 'quantity' => 20.0, 'price' => 12.0,

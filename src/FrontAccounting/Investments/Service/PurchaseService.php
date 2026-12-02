@@ -6,10 +6,12 @@ namespace ksfraser\FrontAccounting\Investments\Service;
 use ksfraser\FrontAccounting\Investments\DAO\ContributionDAO;
 use ksfraser\FrontAccounting\Investments\DAO\GLMappingDAO;
 use ksfraser\FrontAccounting\Investments\DAO\HoldingDAO;
+use ksfraser\FrontAccounting\Investments\DAO\InvTransDAO;
 use ksfraser\FrontAccounting\Investments\DAO\PlanDAO;
 use ksfraser\FrontAccounting\Investments\DAO\SecurityDAO;
 use ksfraser\FrontAccounting\Investments\DTO\ContributionDTO;
 use ksfraser\FrontAccounting\Investments\DTO\HoldingDTO;
+use ksfraser\FrontAccounting\Investments\DTO\InvTransDTO;
 use ksfraser\FrontAccounting\Investments\DTO\PurchaseDTO;
 
 /**
@@ -30,6 +32,7 @@ class PurchaseService
     private $contribDao;
     private $holdingDao;
     private $securityDao;
+    private $invTransDao;
 
     public function __construct(
         PlanDAO $planDao = null,
@@ -37,7 +40,8 @@ class PurchaseService
         JournalPostingService $poster = null,
         ContributionDAO $contribDao = null,
         HoldingDAO $holdingDao = null,
-        SecurityDAO $securityDao = null
+        SecurityDAO $securityDao = null,
+        InvTransDAO $invTransDao = null
     ) {
         $this->planDao     = $planDao ?: new PlanDAO();
         $this->glMapping   = $glMapping ?: new GLMappingDAO();
@@ -45,6 +49,7 @@ class PurchaseService
         $this->contribDao  = $contribDao ?: new ContributionDAO();
         $this->holdingDao  = $holdingDao ?: new HoldingDAO();
         $this->securityDao = $securityDao ?: new SecurityDAO();
+        $this->invTransDao = $invTransDao ?: new InvTransDAO();
     }
 
     public function create(PurchaseDTO $dto): array
@@ -140,6 +145,21 @@ class PurchaseService
             'gl_trans_id' => $journalResult,
             'holding_id' => $holdingId,
         ]);
+
+        // Record in the investment transaction register.
+        $this->invTransDao->create(new InvTransDTO([
+            'plan_id'       => $dto->plan_id,
+            'security_id'   => (int) $security['security_id'],
+            'symbol'        => $dto->symbol,
+            'sub_type'      => 'purchase',
+            'quantity'      => $dto->quantity,
+            'price'         => $dto->price,
+            'amount'        => $dto->amount,
+            'gl_trans_type' => ST_JOURNAL,
+            'gl_trans_no'   => $journalResult,
+            'trans_date'    => $dto->purchase_date,
+            'memo'          => 'Purchase ' . $dto->symbol,
+        ]));
 
         return [
             'success' => true,

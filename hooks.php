@@ -112,6 +112,16 @@ class hooks_ksf_FA_Investments extends hooks
                 'methods'     => ['create', 'search'],
                 'dto'         => 'ksfraser\\FrontAccounting\\Investments\\DTO\\TransferDTO',
             ],
+            'invest_prices' => [
+                'description' => 'Security price management (latest/last N, filter, refresh)',
+                'methods'     => ['search', 'create', 'update'],
+                'dto'         => null,
+            ],
+            'invest_inv_trans' => [
+                'description' => 'Investment transaction register (inv_trans)',
+                'methods'     => ['search', 'create'],
+                'dto'         => 'ksfraser\\FrontAccounting\\Investments\\DTO\\InvTransDTO',
+            ],
         ];
         $data['capabilities'] = $capabilities;
         $data['_module'] = $this->module_name;
@@ -191,6 +201,10 @@ class hooks_ksf_FA_Investments extends hooks
                 return $this->handleSaleRequest($opts['sale_action'] ?? $data['sale_action'] ?? 'create', $data, $opts);
             case 'transfer':
                 return $this->handleTransferRequest($opts['transfer_action'] ?? $data['transfer_action'] ?? 'create', $data, $opts);
+            case 'prices':
+                return $this->handlePricesRequest($opts['price_action'] ?? $data['price_action'] ?? 'search', $data, $opts);
+            case 'inv_trans':
+                return $this->handleInvTransRequest($opts['invtrans_action'] ?? $data['invtrans_action'] ?? 'search', $data, $opts);
             default:
                 $data['error'] = 'Unknown invest action: ' . $action;
                 return null;
@@ -526,6 +540,90 @@ class hooks_ksf_FA_Investments extends hooks
     private function getTransferService()
     {
         return new \ksfraser\FrontAccounting\Investments\Service\TransferService();
+    }
+
+    /**
+     * @BABOK Related: FR-INV-022 prices dispatch
+     */
+    private function handlePricesRequest(string $action, &$data, $opts): ?array
+    {
+        $dao = new \ksfraser\FrontAccounting\Investments\DAO\SecurityPriceDAO();
+        switch ($action) {
+            case 'search':
+                $symbol = $opts['symbol'] ?? $data['symbol'] ?? '';
+                $view   = $opts['view'] ?? $data['view'] ?? 'latest';
+                $limit  = (int) ($opts['limit'] ?? $data['limit'] ?? 20);
+                if ($view === 'history' && $symbol !== '') {
+                    $result = $dao->getPriceHistory($symbol, $limit);
+                } else {
+                    $result = $dao->getLatestPrices($symbol, $limit, 0);
+                }
+                $data['result'] = $result;
+                return $result;
+            case 'create':
+                $dto = $opts['dto'] ?? $data['dto'] ?? null;
+                if (!$dto) {
+                    $data['error'] = 'price_dto required';
+                    return null;
+                }
+                $ok = $dao->upsert(
+                    $dto->symbol ?? '',
+                    $dto->date_ ?? date('Y-m-d'),
+                    (float) ($dto->price ?? 0.0),
+                    $dto->source ?? 'manual'
+                );
+                $data['result'] = ['success' => (bool) $ok];
+                return $data['result'];
+            case 'update':
+                $dto = $opts['dto'] ?? $data['dto'] ?? null;
+                if (!$dto) {
+                    $data['error'] = 'price_dto required';
+                    return null;
+                }
+                $ok = $dao->upsert(
+                    $dto->symbol ?? '',
+                    $dto->date_ ?? date('Y-m-d'),
+                    (float) ($dto->price ?? 0.0),
+                    $dto->source ?? 'manual'
+                );
+                $data['result'] = ['success' => (bool) $ok];
+                return $data['result'];
+            default:
+                $data['error'] = 'Unknown price action: ' . $action;
+                return null;
+        }
+    }
+
+    /**
+     * @BABOK Related: FR-INV-021 inv_trans dispatch
+     */
+    private function handleInvTransRequest(string $action, &$data, $opts): ?array
+    {
+        $service = $this->getInvTransService();
+        switch ($action) {
+            case 'search':
+                $result = $service->search($opts['criteria'] ?? $data['criteria'] ?? [], (int)($opts['limit'] ?? $data['limit'] ?? 100), (int)($opts['offset'] ?? $data['offset'] ?? 0));
+                $data['result'] = $result;
+                return $result;
+            case 'create':
+                $dto = $opts['dto'] ?? $data['dto'] ?? null;
+                $result = $service->create($dto);
+                $data['result'] = $result;
+                return $result;
+            default:
+                $data['error'] = 'Unknown inv_trans action: ' . $action;
+                return null;
+        }
+    }
+
+    /**
+     * @return \ksfraser\FrontAccounting\Investments\Service\InvTransService
+     * @since 1.0.0
+     * @BABook Related: FR-INV-021
+     */
+    private function getInvTransService()
+    {
+        return new \ksfraser\FrontAccounting\Investments\Service\InvTransService();
     }
 
     /**
