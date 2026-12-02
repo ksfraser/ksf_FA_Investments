@@ -36,6 +36,12 @@ if (!function_exists('mysqli_real_escape_string')) {
         return addslashes($string);
     }
 }
+if (!function_exists('db_escape')) {
+    function db_escape($string)
+    {
+        return addslashes($string);
+    }
+}
 
 // Test-safe SQL escape helper (not a built-in, so it can be defined/stubbed).
 if (!function_exists('ksf_inv_escape')) {

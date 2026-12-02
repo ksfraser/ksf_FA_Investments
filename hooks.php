@@ -22,7 +22,7 @@ define('SS_ksf_FA_Investments', 157 << 8);
 
 define('KSF_FA_INVESTMENTS_MODULE_NAME', 'ksf_FA_Investments');
 define('KSF_FA_INVESTMENTS_VERSION', '2.4.3-1');
-define('KSF_FA_INVESTMENTS_CAPABILITIES', 'invest_plans,invest_securities,invest_holdings,invest_contributions,invest_withdrawals,invest_tax,invest_beneficiaries,invest_purchase,invest_sale,invest_transfer');
+define('KSF_FA_INVESTMENTS_CAPABILITIES', 'invest_plans,invest_securities,invest_holdings,invest_contributions,invest_withdrawals,invest_tax,invest_beneficiaries,invest_purchase,invest_sale,invest_transfer,invest_prices,invest_inv_trans,invest_integrity');
 
 require_once __DIR__ . '/ComposerDependencies.php';
 \ksfraser\FrontAccounting\Investments\Utils\ComposerDependencies::ensure(__DIR__);
@@ -205,6 +205,8 @@ class hooks_ksf_FA_Investments extends hooks
                 return $this->handlePricesRequest($opts['price_action'] ?? $data['price_action'] ?? 'search', $data, $opts);
             case 'inv_trans':
                 return $this->handleInvTransRequest($opts['invtrans_action'] ?? $data['invtrans_action'] ?? 'search', $data, $opts);
+            case 'integrity':
+                return $this->handleIntegrityRequest($opts['integrity_action'] ?? $data['integrity_action'] ?? 'validate', $data, $opts);
             default:
                 $data['error'] = 'Unknown invest action: ' . $action;
                 return null;
@@ -624,6 +626,39 @@ class hooks_ksf_FA_Investments extends hooks
     private function getInvTransService()
     {
         return new \ksfraser\FrontAccounting\Investments\Service\InvTransService();
+    }
+
+    /**
+     * @BABOK Related: FR-INV-023 integrity dispatch
+     */
+    private function handleIntegrityRequest(string $action, &$data, $opts): ?array
+    {
+        $service = $this->getIntegrityService();
+        switch ($action) {
+            case 'validate':
+                $issues = [];
+                $count = $service->validate($issues);
+                $data['result'] = ['issue_count' => $count, 'issues' => $issues];
+                return $data['result'];
+            case 'repair':
+                $repairMap = $opts['repair_map'] ?? $data['repair_map'] ?? [];
+                $result = $service->repair($repairMap);
+                $data['result'] = $result;
+                return $result;
+            default:
+                $data['error'] = 'Unknown integrity action: ' . $action;
+                return null;
+        }
+    }
+
+    /**
+     * @return \ksfraser\FrontAccounting\Investments\Service\InvestmentIntegrityService
+     * @since 1.0.0
+     * @BABook Related: FR-INV-023
+     */
+    private function getIntegrityService()
+    {
+        return new \ksfraser\FrontAccounting\Investments\Service\InvestmentIntegrityService();
     }
 
     /**

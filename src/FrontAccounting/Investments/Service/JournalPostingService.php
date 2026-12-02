@@ -90,39 +90,61 @@ class JournalPostingService
     /**
      * Post a balanced journal: header + lines.
      *
+     * The header and all lines run inside a single FA transaction so the
+     * double-entry is atomic. If the caller is already inside a transaction
+     * ($transaction_level > 0) this joins it rather than starting a new one.
+     *
      * @param int    $type      FA trans type (e.g. ST_JOURNAL)
      * @param string $date
      * @param JournalLine[] $lines
      * @param string $reference
      * @return int trans_no
+     * @throws \Throwable When the journal could not be posted (transaction rolled back)
      * @since 2.4.3-1
      * @BABOK Related: FR-INV-003, FR-INV-004
      */
     public function postJournal(int $type, string $date, array $lines, string $reference): int
     {
-        $transNo = $this->nextTransNo($type);
-        $amount = array_sum(array_column($lines, 'amount')); // should be ~0; header uses total debit
-        $totalDebit = array_sum(array_filter(array_column($lines, 'amount'), function ($v) { return $v > 0; }));
-
-        // Journal header via NativeResponder CREATE_JOURNAL
-        $this->invokeNative('CREATE_JOURNAL', [
-            'type' => $type, 'trans_no' => $transNo, 'amount' => $totalDebit,
-            'tran_date' => $date, 'currency' => get_company_currency(), 'reference' => $reference,
-            'rate' => 1,
-        ]);
-
-        // Lines via NativeResponder CREATE_GL_TRANS
-        foreach ($lines as $line) {
-            $this->invokeNative('CREATE_GL_TRANS', [
-                'type' => $type, 'trans_id' => $transNo, 'date_' => $date,
-                'account' => $line->account, 'dimension' => $line->dimension_id,
-                'dimension2' => $line->dimension2_id, 'memo_' => $line->memo,
-                'amount' => $line->amount, 'currency' => null, 'rate' => 0,
-            ]);
+        global $transaction_level;
+        $started = ($transaction_level === 0);
+        if ($started) {
+            begin_transaction();
         }
 
-        add_audit_trail($type, $transNo, $date);
-        return $transNo;
+        try {
+            $transNo = $this->nextTransNo($type);
+            $amount = array_sum(array_column($lines, 'amount')); // should be ~0; header uses total debit
+            $totalDebit = array_sum(array_filter(array_column($lines, 'amount'), function ($v) { return $v > 0; }));
+
+            // Journal header via NativeResponder CREATE_JOURNAL
+            $this->invokeNative('CREATE_JOURNAL', [
+                'type' => $type, 'trans_no' => $transNo, 'amount' => $totalDebit,
+                'tran_date' => $date, 'currency' => get_company_currency(), 'reference' => $reference,
+                'rate' => 1,
+            ]);
+
+            // Lines via NativeResponder CREATE_GL_TRANS
+            foreach ($lines as $line) {
+                $this->invokeNative('CREATE_GL_TRANS', [
+                    'type' => $type, 'trans_id' => $transNo, 'date_' => $date,
+                    'account' => $line->account, 'dimension' => $line->dimension_id,
+                    'dimension2' => $line->dimension2_id, 'memo_' => $line->memo,
+                    'amount' => $line->amount, 'currency' => null, 'rate' => 0,
+                ]);
+            }
+
+            add_audit_trail($type, $transNo, $date);
+
+            if ($started) {
+                commit_transaction();
+            }
+            return $transNo;
+        } catch (\Throwable $e) {
+            if ($started) {
+                cancel_transaction();
+            }
+            throw $e;
+        }
     }
 
     private function invokeNative(string $verb, array $dto)

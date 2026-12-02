@@ -31,6 +31,7 @@
 | FR-INV-020 | Asset transfer between accounts | `Controller/TransferTabController.php`, `Service/TransferService.php`, `DTO/TransferDTO.php` | UT-INV-020-001-001 | Covered |
 | FR-INV-021 | Investment transaction register (inv_trans) | `DAO/InvTransDAO.php`, `Service/InvTransService.php`, `DTO/InvTransDTO.php` | UT-INV-021-001-001 | Covered |
 | FR-INV-022 | Security price management | `Controller/PricesTabController.php`, `DAO/SecurityPriceDAO.php`, `DAO/SecurityDAO.php` | UT-INV-022-001-001 | Covered |
+| FR-INV-023 | Investment data integrity | `Service/JournalPostingService.php`, `Service/InvestmentIntegrityService.php`, `Controller/IntegrityTabController.php`, `hooks.php` | UT-INV-023-001-001 | Covered |
 
 ---
 
