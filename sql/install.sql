@@ -250,3 +250,90 @@ CREATE TABLE IF NOT EXISTS `0_ksf_investment_attachments` (
     PRIMARY KEY (`attachment_id`),
     KEY `plan_id` (`plan_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Plan owners / beneficial owners (household records). One owner may hold
+-- multiple plans across types and institutions.
+CREATE TABLE IF NOT EXISTS `0_ksf_investment_plan_owners` (
+    `owner_id` int(11) NOT NULL AUTO_INCREMENT,
+    `crm_person_id` int(11) DEFAULT NULL,
+    `debtor_no` int(11) DEFAULT NULL,
+    `owner_name` varchar(100) NOT NULL DEFAULT '',
+    `email` varchar(100) NOT NULL DEFAULT '',
+    `phone` varchar(40) NOT NULL DEFAULT '',
+    `address` varchar(255) NOT NULL DEFAULT '',
+    `tax_province` varchar(10) NOT NULL DEFAULT '',
+    `date_of_birth` date DEFAULT NULL,
+    `spouse_crm_person_id` int(11) DEFAULT NULL,
+    `household_id` varchar(40) NOT NULL DEFAULT '',
+    `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+    `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
+    PRIMARY KEY (`owner_id`),
+    UNIQUE KEY `crm_person_id` (`crm_person_id`),
+    KEY `debtor_no` (`debtor_no`),
+    KEY `household_id` (`household_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Income / distribution transactions (dividends, interest, capital gains
+-- distributions, return of capital). Records the taxable income generated
+-- within an account and posts it to the appropriate income GL account.
+CREATE TABLE IF NOT EXISTS `0_ksf_investment_income_distributions` (
+    `distribution_id` int(11) NOT NULL AUTO_INCREMENT,
+    `plan_id` int(11) NOT NULL DEFAULT '0',
+    `security_id` int(11) DEFAULT NULL,
+    `symbol` varchar(20) NOT NULL DEFAULT '',
+    `sub_type` varchar(30) NOT NULL DEFAULT '', -- dividend|interest|capital_gain_distribution|return_of_capital|foreign_dividend
+    `gross_amount` decimal(15,2) NOT NULL DEFAULT '0.00',
+    `withholding_tax` decimal(15,2) NOT NULL DEFAULT '0.00',
+    `net_amount` decimal(15,2) NOT NULL DEFAULT '0.00',
+    `eligible_dividend` tinyint(1) NOT NULL DEFAULT '0', -- eligible vs non-eligible dividend flag
+    `foreign_tax_paid` decimal(15,2) NOT NULL DEFAULT '0.00',
+    `tax_year` int(11) NOT NULL DEFAULT '0',
+    `reporting_slip` varchar(10) DEFAULT NULL, -- T5, T3, T4A, NR4, etc.
+    `gl_trans_id` int(11) DEFAULT NULL,
+    `distribution_date` date NOT NULL DEFAULT '0000-00-00',
+    `reinvested` tinyint(1) NOT NULL DEFAULT '0', -- 1 = DRIP/reinvested, 0 = cash paid
+    `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+    PRIMARY KEY (`distribution_id`),
+    KEY `plan_id` (`plan_id`),
+    KEY `security_id` (`security_id`),
+    KEY `tax_year` (`tax_year`),
+    KEY `distribution_date` (`distribution_date`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Fees on accounts (management, trailer, advisory, transaction, admin).
+CREATE TABLE IF NOT EXISTS `0_ksf_investment_fees` (
+    `fee_id` int(11) NOT NULL AUTO_INCREMENT,
+    `plan_id` int(11) NOT NULL DEFAULT '0',
+    `security_id` int(11) DEFAULT NULL,
+    `sub_type` varchar(30) NOT NULL DEFAULT '', -- management|trailer|advisory|transaction|administration|transfer_out|dormancy
+    `fee_amount` decimal(15,2) NOT NULL DEFAULT '0.00',
+    `tax_amount` decimal(15,2) NOT NULL DEFAULT '0.00',
+    `net_amount` decimal(15,2) NOT NULL DEFAULT '0.00',
+    `tax_deductible` tinyint(1) NOT NULL DEFAULT '0', -- non-registered fee deductibility flag
+    `tax_year` int(11) NOT NULL DEFAULT '0',
+    `gl_trans_id` int(11) DEFAULT NULL,
+    `fee_date` date NOT NULL DEFAULT '0000-00-00',
+    `billing_period_start` date DEFAULT NULL,
+    `billing_period_end` date DEFAULT NULL,
+    `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+    PRIMARY KEY (`fee_id`),
+    KEY `plan_id` (`plan_id`),
+    KEY `security_id` (`security_id`),
+    KEY `tax_year` (`tax_year`),
+    KEY `fee_date` (`fee_date`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Link plans and beneficiaries to CRM contact persons (household / client
+-- linkage). These columns are added to existing tables via ALTER so the
+-- installer is idempotent on both fresh and pre-existing installs.
+ALTER TABLE `0_ksf_investment_plans`
+    ADD COLUMN `crm_person_id` int(11) DEFAULT NULL AFTER `investor_id`,
+    ADD COLUMN `owner_id` int(11) DEFAULT NULL AFTER `crm_person_id`,
+    ADD KEY `crm_person_id` (`crm_person_id`),
+    ADD KEY `owner_id` (`owner_id`);
+
+ALTER TABLE `0_ksf_investment_beneficiaries`
+    ADD COLUMN `crm_person_id` int(11) DEFAULT NULL AFTER `beneficiary_id`,
+    ADD COLUMN `contact_id` int(11) DEFAULT NULL AFTER `crm_person_id`,
+    ADD KEY `crm_person_id` (`crm_person_id`);
+

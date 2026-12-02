@@ -32,6 +32,12 @@
 | FR-INV-021 | Investment transaction register (inv_trans) | `DAO/InvTransDAO.php`, `Service/InvTransService.php`, `DTO/InvTransDTO.php` | UT-INV-021-001-001 | Covered |
 | FR-INV-022 | Security price management | `Controller/PricesTabController.php`, `DAO/SecurityPriceDAO.php`, `DAO/SecurityDAO.php` | UT-INV-022-001-001 | Covered |
 | FR-INV-023 | Investment data integrity | `Service/JournalPostingService.php`, `Service/InvestmentIntegrityService.php`, `Controller/IntegrityTabController.php`, `hooks.php` | UT-INV-023-001-001 | Covered |
+| FR-INV-024 | Beneficial owner / household records | `DAO/OwnerDAO.php`, `Service/OwnerService.php`, `DTO/OwnerDTO.php`, `Controller/OwnersTabController.php` | UT-INV-024-001-001 | Covered |
+| FR-INV-025 | Income / distribution tracking | `DAO/IncomeDistributionDAO.php`, `Service/IncomeDistributionService.php`, `DTO/IncomeDistributionDTO.php`, `Controller/IncomeTabController.php` | UT-INV-025-001-001 | Covered |
+| FR-INV-026 | Fee tracking | `DAO/FeeDAO.php`, `Service/FeeService.php`, `DTO/FeeDTO.php`, `Controller/FeesTabController.php` | UT-INV-026-001-001 | Covered |
+| FR-INV-027 | Plan rule enforcement | `Service/PlanRuleEnforcementService.php`, `Controller/RulesTabController.php` | UT-INV-027-001-001 | Covered |
+| FR-INV-028 | Tax slip generation | `Service/TaxSlipService.php`, `Controller/TaxSlipTabController.php` | UT-INV-028-001-001 | Covered |
+| FR-INV-029 | Wealth aggregation per owner | `Service/OwnerWealthService.php`, `DTO/WealthSummaryVO.php`, `Controller/WealthTabController.php`, `Controller/OwnersTabController.php` | UT-INV-029-001-001 | Covered |
 
 ---
 

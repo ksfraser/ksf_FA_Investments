@@ -122,6 +122,41 @@ class hooks_ksf_FA_Investments extends hooks
                 'methods'     => ['search', 'create'],
                 'dto'         => 'ksfraser\\FrontAccounting\\Investments\\DTO\\InvTransDTO',
             ],
+            'invest_integrity' => [
+                'description' => 'Investment data integrity validation/repair',
+                'methods'     => ['validate', 'repair'],
+                'dto'         => null,
+            ],
+            'invest_owner' => [
+                'description' => 'Beneficial owner / household records',
+                'methods'     => ['search', 'create', 'update', 'delete'],
+                'dto'         => 'ksfraser\\FrontAccounting\\Investments\\DTO\\OwnerDTO',
+            ],
+            'invest_wealth' => [
+                'description' => 'Per-owner wealth aggregation rollup',
+                'methods'     => ['summary'],
+                'dto'         => null,
+            ],
+            'invest_income' => [
+                'description' => 'Income / distribution transactions (dividend, interest)',
+                'methods'     => ['search', 'create', 'delete'],
+                'dto'         => 'ksfraser\\FrontAccounting\\Investments\\DTO\\IncomeDistributionDTO',
+            ],
+            'invest_fees' => [
+                'description' => 'Account fees (management, trailer, advisory, etc.)',
+                'methods'     => ['search', 'create', 'delete'],
+                'dto'         => 'ksfraser\\FrontAccounting\\Investments\\DTO\\FeeDTO',
+            ],
+            'invest_rules' => [
+                'description' => 'Plan rule enforcement (RRIF minimums, contribution limits)',
+                'methods'     => ['evaluate'],
+                'dto'         => null,
+            ],
+            'invest_taxslip' => [
+                'description' => 'Tax slip generation (T4RSP, T4RIF, T5, T4A)',
+                'methods'     => ['generate'],
+                'dto'         => null,
+            ],
         ];
         $data['capabilities'] = $capabilities;
         $data['_module'] = $this->module_name;
@@ -207,6 +242,18 @@ class hooks_ksf_FA_Investments extends hooks
                 return $this->handleInvTransRequest($opts['invtrans_action'] ?? $data['invtrans_action'] ?? 'search', $data, $opts);
             case 'integrity':
                 return $this->handleIntegrityRequest($opts['integrity_action'] ?? $data['integrity_action'] ?? 'validate', $data, $opts);
+            case 'owner':
+                return $this->handleOwnerRequest($opts['owner_action'] ?? $data['owner_action'] ?? 'search', $data, $opts);
+            case 'wealth':
+                return $this->handleWealthRequest($opts['wealth_action'] ?? $data['wealth_action'] ?? 'summary', $data, $opts);
+            case 'income':
+                return $this->handleIncomeRequest($opts['income_action'] ?? $data['income_action'] ?? 'search', $data, $opts);
+            case 'fees':
+                return $this->handleFeesRequest($opts['fee_action'] ?? $data['fee_action'] ?? 'search', $data, $opts);
+            case 'rules':
+                return $this->handleRulesRequest($opts['rules_action'] ?? $data['rules_action'] ?? 'evaluate', $data, $opts);
+            case 'taxslip':
+                return $this->handleTaxSlipRequest($opts['taxslip_action'] ?? $data['taxslip_action'] ?? 'generate', $data, $opts);
             default:
                 $data['error'] = 'Unknown invest action: ' . $action;
                 return null;
@@ -659,6 +706,208 @@ class hooks_ksf_FA_Investments extends hooks
     private function getIntegrityService()
     {
         return new \ksfraser\FrontAccounting\Investments\Service\InvestmentIntegrityService();
+    }
+
+    /**
+     * @BABOK Related: FR-INV-024 owner dispatch
+     */
+    private function handleOwnerRequest(string $action, &$data, $opts): ?array
+    {
+        $service = $this->getOwnerService();
+        switch ($action) {
+            case 'search':
+                $result = $service->search($opts['criteria'] ?? $data['criteria'] ?? [], (int)($opts['limit'] ?? $data['limit'] ?? 100), (int)($opts['offset'] ?? $data['offset'] ?? 0));
+                $data['result'] = $result;
+                return $result;
+            case 'create':
+                $dto = $opts['dto'] ?? $data['dto'] ?? null;
+                $result = $service->create($dto);
+                $data['result'] = $result;
+                return $result;
+            case 'update':
+                $dto = $opts['dto'] ?? $data['dto'] ?? null;
+                $result = $service->update($dto);
+                $data['result'] = $result;
+                return $result;
+            case 'delete':
+                $result = $service->delete($opts['owner_id'] ?? $data['owner_id'] ?? 0);
+                $data['result'] = $result;
+                return $result;
+            default:
+                $data['error'] = 'Unknown owner action: ' . $action;
+                return null;
+        }
+    }
+
+    /**
+     * @BABOK Related: FR-INV-024 wealth dispatch
+     */
+    private function handleWealthRequest(string $action, &$data, $opts): ?array
+    {
+        $service = $this->getOwnerWealthService();
+        switch ($action) {
+            case 'summary':
+                $ownerId = (int) ($opts['owner_id'] ?? $data['owner_id'] ?? 0);
+                $taxYear = (int) ($opts['tax_year'] ?? $data['tax_year'] ?? date('Y'));
+                $data['result'] = $service->wealthSummary($ownerId, $taxYear)->toArray();
+                return $data['result'];
+            case 'list':
+                $taxYear = (int) ($opts['tax_year'] ?? $data['tax_year'] ?? date('Y'));
+                $data['result'] = $service->listOwnerSummaries($taxYear);
+                return $data['result'];
+            default:
+                $data['error'] = 'Unknown wealth action: ' . $action;
+                return null;
+        }
+    }
+
+    /**
+     * @BABOK Related: FR-INV-025 income dispatch
+     */
+    private function handleIncomeRequest(string $action, &$data, $opts): ?array
+    {
+        $service = $this->getIncomeDistributionService();
+        switch ($action) {
+            case 'search':
+                $result = $service->search($opts['criteria'] ?? $data['criteria'] ?? [], (int)($opts['limit'] ?? $data['limit'] ?? 100), (int)($opts['offset'] ?? $data['offset'] ?? 0));
+                $data['result'] = $result;
+                return $result;
+            case 'create':
+                $dto = $opts['dto'] ?? $data['dto'] ?? null;
+                $result = $service->create($dto);
+                $data['result'] = $result;
+                return $result;
+            case 'delete':
+                $result = $service->delete($opts['distribution_id'] ?? $data['distribution_id'] ?? 0);
+                $data['result'] = $result;
+                return $result;
+            default:
+                $data['error'] = 'Unknown income action: ' . $action;
+                return null;
+        }
+    }
+
+    /**
+     * @BABOK Related: FR-INV-026 fees dispatch
+     */
+    private function handleFeesRequest(string $action, &$data, $opts): ?array
+    {
+        $service = $this->getFeeService();
+        switch ($action) {
+            case 'search':
+                $result = $service->search($opts['criteria'] ?? $data['criteria'] ?? [], (int)($opts['limit'] ?? $data['limit'] ?? 100), (int)($opts['offset'] ?? $data['offset'] ?? 0));
+                $data['result'] = $result;
+                return $result;
+            case 'create':
+                $dto = $opts['dto'] ?? $data['dto'] ?? null;
+                $result = $service->create($dto);
+                $data['result'] = $result;
+                return $result;
+            case 'delete':
+                $result = $service->delete($opts['fee_id'] ?? $data['fee_id'] ?? 0);
+                $data['result'] = $result;
+                return $result;
+            default:
+                $data['error'] = 'Unknown fee action: ' . $action;
+                return null;
+        }
+    }
+
+    /**
+     * @BABOK Related: FR-INV-027 rules dispatch
+     */
+    private function handleRulesRequest(string $action, &$data, $opts): ?array
+    {
+        $service = $this->getPlanRuleEnforcementService();
+        switch ($action) {
+            case 'evaluate':
+                $planId = (int) ($opts['plan_id'] ?? $data['plan_id'] ?? 0);
+                $taxYear = (int) ($opts['tax_year'] ?? $data['tax_year'] ?? date('Y'));
+                $clientAge = (int) ($opts['client_age'] ?? $data['client_age'] ?? 65);
+                $data['result'] = $service->evaluate($planId, $taxYear, $clientAge);
+                return $data['result'];
+            default:
+                $data['error'] = 'Unknown rules action: ' . $action;
+                return null;
+        }
+    }
+
+    /**
+     * @BABOK Related: FR-INV-028 taxslip dispatch
+     */
+    private function handleTaxSlipRequest(string $action, &$data, $opts): ?array
+    {
+        $service = $this->getTaxSlipService();
+        switch ($action) {
+            case 'generate':
+                $planId = (int) ($opts['plan_id'] ?? $data['plan_id'] ?? 0);
+                $taxYear = (int) ($opts['tax_year'] ?? $data['tax_year'] ?? date('Y'));
+                $data['result'] = $service->generateForPlan($planId, $taxYear);
+                return $data['result'];
+            default:
+                $data['error'] = 'Unknown tax slip action: ' . $action;
+                return null;
+        }
+    }
+
+    /**
+     * @return \ksfraser\FrontAccounting\Investments\Service\OwnerService
+     * @since 1.0.0
+     * @BABook Related: FR-INV-024
+     */
+    private function getOwnerService()
+    {
+        return new \ksfraser\FrontAccounting\Investments\Service\OwnerService();
+    }
+
+    /**
+     * @return \ksfraser\FrontAccounting\Investments\Service\OwnerWealthService
+     * @since 1.0.0
+     * @BABook Related: FR-INV-024
+     */
+    private function getOwnerWealthService()
+    {
+        return new \ksfraser\FrontAccounting\Investments\Service\OwnerWealthService();
+    }
+
+    /**
+     * @return \ksfraser\FrontAccounting\Investments\Service\IncomeDistributionService
+     * @since 1.0.0
+     * @BABook Related: FR-INV-025
+     */
+    private function getIncomeDistributionService()
+    {
+        return new \ksfraser\FrontAccounting\Investments\Service\IncomeDistributionService();
+    }
+
+    /**
+     * @return \ksfraser\FrontAccounting\Investments\Service\FeeService
+     * @since 1.0.0
+     * @BABook Related: FR-INV-026
+     */
+    private function getFeeService()
+    {
+        return new \ksfraser\FrontAccounting\Investments\Service\FeeService();
+    }
+
+    /**
+     * @return \ksfraser\FrontAccounting\Investments\Service\PlanRuleEnforcementService
+     * @since 1.0.0
+     * @BABook Related: FR-INV-027
+     */
+    private function getPlanRuleEnforcementService()
+    {
+        return new \ksfraser\FrontAccounting\Investments\Service\PlanRuleEnforcementService();
+    }
+
+    /**
+     * @return \ksfraser\FrontAccounting\Investments\Service\TaxSlipService
+     * @since 1.0.0
+     * @BABook Related: FR-INV-028
+     */
+    private function getTaxSlipService()
+    {
+        return new \ksfraser\FrontAccounting\Investments\Service\TaxSlipService();
     }
 
     /**

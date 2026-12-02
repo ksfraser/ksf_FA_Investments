@@ -6,14 +6,20 @@ namespace ksfraser\FrontAccounting\Investments\App;
 use ksfraser\FrontAccounting\Common\App\AbstractAppShell;
 use ksfraser\FrontAccounting\Common\App\TabRegistration;
 use ksfraser\FrontAccounting\Investments\Controller\DashboardTabController;
-use ksfraser\FrontAccounting\Investments\Controller\PlansTabController;
+use ksfraser\FrontAccounting\Investments\Controller\FeesTabController;
+use ksfraser\FrontAccounting\Investments\Controller\IncomeTabController;
 use ksfraser\FrontAccounting\Investments\Controller\IntegrityTabController;
+use ksfraser\FrontAccounting\Investments\Controller\OwnersTabController;
 use ksfraser\FrontAccounting\Investments\Controller\PricesTabController;
+use ksfraser\FrontAccounting\Investments\Controller\PlansTabController;
 use ksfraser\FrontAccounting\Investments\Controller\PurchaseTabController;
+use ksfraser\FrontAccounting\Investments\Controller\RulesTabController;
 use ksfraser\FrontAccounting\Investments\Controller\SaleTabController;
 use ksfraser\FrontAccounting\Investments\Controller\SecuritiesTabController;
+use ksfraser\FrontAccounting\Investments\Controller\TaxSlipTabController;
 use ksfraser\FrontAccounting\Investments\Controller\TaxTabController;
 use ksfraser\FrontAccounting\Investments\Controller\TransferTabController;
+use ksfraser\FrontAccounting\Investments\Controller\WealthTabController;
 use ksfraser\FrontAccounting\Investments\Controller\SetupTabController;
 
 /**
@@ -48,6 +54,12 @@ class InvestmentAppShell extends AbstractAppShell
             ['key' => 'tax',          'label' => '&Tax',           'controller' => TaxTabController::class,          'security' => 'SA_ksf_FA_InvestmentsVIEW'],
             ['key' => 'prices',       'label' => '&Prices',        'controller' => PricesTabController::class,       'security' => 'SA_ksf_FA_InvestmentsVIEW'],
             ['key' => 'integrity',    'label' => '&Integrity',     'controller' => IntegrityTabController::class,     'security' => 'SA_ksf_FA_InvestmentsMANAGE'],
+            ['key' => 'owners',       'label' => '&Owners',        'controller' => OwnersTabController::class,       'security' => 'SA_ksf_FA_InvestmentsVIEW'],
+            ['key' => 'wealth',       'label' => '&Wealth',        'controller' => WealthTabController::class,       'security' => 'SA_ksf_FA_InvestmentsVIEW'],
+            ['key' => 'income',       'label' => '&Income',        'controller' => IncomeTabController::class,       'security' => 'SA_ksf_FA_InvestmentsVIEW'],
+            ['key' => 'fees',         'label' => '&Fees',          'controller' => FeesTabController::class,         'security' => 'SA_ksf_FA_InvestmentsVIEW'],
+            ['key' => 'rules',        'label' => '&Rules',         'controller' => RulesTabController::class,        'security' => 'SA_ksf_FA_InvestmentsVIEW'],
+            ['key' => 'taxslip',      'label' => '&Tax Slips',     'controller' => TaxSlipTabController::class,      'security' => 'SA_ksf_FA_InvestmentsVIEW'],
             ['key' => 'setup',        'label' => '&Setup',         'controller' => SetupTabController::class,        'security' => 'SA_ksf_FA_InvestmentsMANAGE'],
         ];
 

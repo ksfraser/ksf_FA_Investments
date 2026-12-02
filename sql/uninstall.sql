@@ -44,3 +44,16 @@
 
 -- 0_ksf_investment_attachments
 -- DROP TABLE IF EXISTS `0_ksf_investment_attachments`;
+
+-- 0_ksf_investment_plan_owners
+-- DROP TABLE IF EXISTS `0_ksf_investment_plan_owners`;
+
+-- 0_ksf_investment_income_distributions
+-- DROP TABLE IF EXISTS `0_ksf_investment_income_distributions`;
+
+-- 0_ksf_investment_fees
+-- DROP TABLE IF EXISTS `0_ksf_investment_fees`;
+
+-- Remove CRM contact link columns (re-add only when re-installing cleanly)
+-- ALTER TABLE `0_ksf_investment_plans` DROP COLUMN `crm_person_id`, DROP COLUMN `owner_id`;
+-- ALTER TABLE `0_ksf_investment_beneficiaries` DROP COLUMN `crm_person_id`, DROP COLUMN `contact_id`;

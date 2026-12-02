@@ -25,6 +25,8 @@ class PlanDTO
     public $has_successor_holder = false;
     public $successor_holder_name = '';
     public $successor_holder_investor_id;
+    public $crm_person_id;
+    public $owner_id;
     public $created_at;
     public $updated_at;
 
@@ -44,6 +46,8 @@ class PlanDTO
         $this->has_successor_holder         = (bool) ($data['has_successor_holder'] ?? false);
         $this->successor_holder_name        = $data['successor_holder_name'] ?? '';
         $this->successor_holder_investor_id = isset($data['successor_holder_investor_id']) ? (int) $data['successor_holder_investor_id'] : null;
+        $this->crm_person_id                = isset($data['crm_person_id']) ? (int) $data['crm_person_id'] : null;
+        $this->owner_id                     = isset($data['owner_id']) ? (int) $data['owner_id'] : null;
         $this->created_at                   = $data['created_at'] ?? null;
         $this->updated_at                   = $data['updated_at'] ?? null;
     }

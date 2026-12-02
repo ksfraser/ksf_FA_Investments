@@ -53,14 +53,17 @@ class BeneficiaryDAO
     public function create(BeneficiaryDTO $dto): int
     {
         $sql = "INSERT INTO {$this->table} (
-            plan_id, beneficiary_type, beneficiary_name, relationship, share, revocable
+            plan_id, beneficiary_type, beneficiary_name, relationship, share, revocable,
+            crm_person_id, contact_id
         ) VALUES (
             " . (int) $dto->plan_id . ",
             '" . mysqli_real_escape_string($GLOBALS['db'], $dto->beneficiary_type) . "',
             '" . mysqli_real_escape_string($GLOBALS['db'], $dto->beneficiary_name) . "',
             '" . mysqli_real_escape_string($GLOBALS['db'], $dto->relationship) . "',
             " . (float) $dto->share . ",
-            " . ($dto->revocable ? 1 : 0) . "
+            " . ($dto->revocable ? 1 : 0) . ",
+            " . ($dto->crm_person_id === null ? 'NULL' : (int) $dto->crm_person_id) . ",
+            " . ($dto->contact_id === null ? 'NULL' : (int) $dto->contact_id) . "
         )";
         if (!db_query($sql, 'Could not create beneficiary')) {
             return 0;
@@ -75,7 +78,9 @@ class BeneficiaryDAO
             beneficiary_name = '" . mysqli_real_escape_string($GLOBALS['db'], $dto->beneficiary_name) . "',
             relationship = '" . mysqli_real_escape_string($GLOBALS['db'], $dto->relationship) . "',
             share = " . (float) $dto->share . ",
-            revocable = " . ($dto->revocable ? 1 : 0) . "
+            revocable = " . ($dto->revocable ? 1 : 0) . ",
+            crm_person_id = " . ($dto->crm_person_id === null ? 'NULL' : (int) $dto->crm_person_id) . ",
+            contact_id = " . ($dto->contact_id === null ? 'NULL' : (int) $dto->contact_id) . "
             WHERE beneficiary_id = " . (int) $dto->beneficiary_id;
         return (bool) db_query($sql, 'Could not update beneficiary');
     }

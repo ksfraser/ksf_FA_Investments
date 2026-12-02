@@ -60,7 +60,8 @@ class PlanDAO
         $sql = "INSERT INTO {$this->table} (
             plan_type, investor_id, debtor_no, account_number, open_date,
             status, track_securities, allow_negative_balance, death_date,
-            beneficial_owner_name, has_successor_holder, successor_holder_name, successor_holder_investor_id
+            beneficial_owner_name, has_successor_holder, successor_holder_name, successor_holder_investor_id,
+            crm_person_id, owner_id
         ) VALUES (
             '" . mysqli_real_escape_string($GLOBALS['db'], $dto->plan_type) . "',
             " . ($dto->investor_id === null ? 'NULL' : (int) $dto->investor_id) . ",
@@ -74,7 +75,9 @@ class PlanDAO
             '" . mysqli_real_escape_string($GLOBALS['db'], $dto->beneficial_owner_name) . "',
             " . ($dto->has_successor_holder ? 1 : 0) . ",
             '" . mysqli_real_escape_string($GLOBALS['db'], $dto->successor_holder_name) . "',
-            " . ($dto->successor_holder_investor_id === null ? 'NULL' : (int) $dto->successor_holder_investor_id) . "
+            " . ($dto->successor_holder_investor_id === null ? 'NULL' : (int) $dto->successor_holder_investor_id) . ",
+            " . ($dto->crm_person_id === null ? 'NULL' : (int) $dto->crm_person_id) . ",
+            " . ($dto->owner_id === null ? 'NULL' : (int) $dto->owner_id) . "
         )";
         if (!db_query($sql, 'Could not create plan')) {
             return 0;
@@ -93,7 +96,9 @@ class PlanDAO
             beneficial_owner_name = '" . mysqli_real_escape_string($GLOBALS['db'], $dto->beneficial_owner_name) . "',
             has_successor_holder = " . ($dto->has_successor_holder ? 1 : 0) . ",
             successor_holder_name = '" . mysqli_real_escape_string($GLOBALS['db'], $dto->successor_holder_name) . "',
-            successor_holder_investor_id = " . ($dto->successor_holder_investor_id === null ? 'NULL' : (int) $dto->successor_holder_investor_id) . "
+            successor_holder_investor_id = " . ($dto->successor_holder_investor_id === null ? 'NULL' : (int) $dto->successor_holder_investor_id) . ",
+            crm_person_id = " . ($dto->crm_person_id === null ? 'NULL' : (int) $dto->crm_person_id) . ",
+            owner_id = " . ($dto->owner_id === null ? 'NULL' : (int) $dto->owner_id) . "
             WHERE plan_id = " . (int) $dto->plan_id;
         return (bool) db_query($sql, 'Could not update plan');
     }

@@ -24,6 +24,8 @@ class BeneficiaryDTO
     public $share = 0.00;
     public $revocable = true; // true = revocable, false = irrevocable/non-revocable
     public $last_updated;
+    public $crm_person_id;
+    public $contact_id;
 
     public function __construct(array $data = [])
     {
@@ -35,6 +37,8 @@ class BeneficiaryDTO
         $this->share            = (float) ($data['share'] ?? 0.0);
         $this->revocable        = (bool) ($data['revocable'] ?? true);
         $this->last_updated     = $data['last_updated'] ?? null;
+        $this->crm_person_id    = isset($data['crm_person_id']) ? (int) $data['crm_person_id'] : null;
+        $this->contact_id       = isset($data['contact_id']) ? (int) $data['contact_id'] : null;
     }
 
     public function toArray(): array
