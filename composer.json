@@ -1,0 +1,41 @@
+{
+    "name": "ksfraser/ksf-fa-investments",
+    "description": "FA module adapter for investment tracking: registered plans, GL mapping, contribution/withdrawal journals, tax ledger, security revaluation.",
+    "type": "fa-module",
+    "require": {
+        "php": ">=7.3",
+        "ksfraser/ksf-fa-common": "^1.0",
+        "ksfraser/ksf-investment": "^1.0"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^9.6"
+    },
+    "autoload": {
+        "psr-4": {
+            "ksfraser\\FrontAccounting\\Investments\\": "src/FrontAccounting/Investments/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "ksfraser\\FrontAccounting\\Investments\\Tests\\": "tests/"
+        }
+    },
+    "repositories": [
+        {
+            "type": "path",
+            "url": "../ksf_investment"
+        },
+        {
+            "type": "path",
+            "url": "../ksf_FA_Common"
+        }
+    ],
+    "minimum-stability": "dev",
+    "prefer-stable": true,
+    "config": {
+        "platform": {
+            "php": "7.4.33"
+        },
+        "sort-packages": true
+    }
+}

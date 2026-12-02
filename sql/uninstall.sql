@@ -1,0 +1,43 @@
+-- ksf_FA_Investments uninstall.sql
+-- DESTRUCTIVE: uncomment only when the data is knowingly being discarded.
+-- Deactivation is routinely temporary; FA preserves data by default.
+-- 0_ prefix resolved to TB_PREF by db_import() at runtime.
+
+-- 0_ksf_investment_settings
+-- DROP TABLE IF EXISTS `0_ksf_investment_settings`;
+
+-- 0_ksf_investment_plan_types
+-- DROP TABLE IF EXISTS `0_ksf_investment_plan_types`;
+
+-- 0_ksf_investment_gl_mapping
+-- DROP TABLE IF EXISTS `0_ksf_investment_gl_mapping`;
+
+-- 0_ksf_investment_plans
+-- DROP TABLE IF EXISTS `0_ksf_investment_plans`;
+
+-- 0_ksf_investment_beneficiaries
+-- DROP TABLE IF EXISTS `0_ksf_investment_beneficiaries`;
+
+-- 0_ksf_investment_securities
+-- DROP TABLE IF EXISTS `0_ksf_investment_securities`;
+
+-- 0_ksf_investment_security_prices
+-- DROP TABLE IF EXISTS `0_ksf_investment_security_prices`;
+
+-- 0_ksf_investment_holdings
+-- DROP TABLE IF EXISTS `0_ksf_investment_holdings`;
+
+-- 0_ksf_investment_contributions
+-- DROP TABLE IF EXISTS `0_ksf_investment_contributions`;
+
+-- 0_ksf_investment_withdrawals
+-- DROP TABLE IF EXISTS `0_ksf_investment_withdrawals`;
+
+-- 0_ksf_investment_tax_years
+-- DROP TABLE IF EXISTS `0_ksf_investment_tax_years`;
+
+-- 0_ksf_investment_tax_adjustments
+-- DROP TABLE IF EXISTS `0_ksf_investment_tax_adjustments`;
+
+-- 0_ksf_investment_attachments
+-- DROP TABLE IF EXISTS `0_ksf_investment_attachments`;

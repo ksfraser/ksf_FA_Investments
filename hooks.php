@@ -1,0 +1,578 @@
+<?php
+declare(strict_types=1);
+
+/**
+ * ksf_FA_Investments — FrontAccounting module for investment tracking.
+ *
+ * Implements the 4-method discovery contract (getModuleConstants,
+ * getModuleCapabilities, hasCapability, respondToCapabilityRequest) and
+ * dispatches invest:<action> requests to the service layer. Cross-module
+ * native access goes through hook_invoke_first('ksf_FA_NativeResponder', ...);
+ * NativeResponder classes are never instantiated directly.
+ *
+ * @package ksfraser\FrontAccounting\Investments
+ * @since   2.4.3-1
+ * @license GPL-3.0
+ *
+ * @BABOK Related: FR-INV-007 hook responders
+ * @BABook Related: ARCH-INV-003 hooks boundary
+ */
+
+define('SS_ksf_FA_Investments', 157 << 8);
+
+define('KSF_FA_INVESTMENTS_MODULE_NAME', 'ksf_FA_Investments');
+define('KSF_FA_INVESTMENTS_VERSION', '2.4.3-1');
+define('KSF_FA_INVESTMENTS_CAPABILITIES', 'invest_plans,invest_securities,invest_holdings,invest_contributions,invest_withdrawals,invest_tax,invest_beneficiaries');
+
+require_once __DIR__ . '/ComposerDependencies.php';
+\ksfraser\FrontAccounting\Investments\Utils\ComposerDependencies::ensure(__DIR__);
+
+$autoload = __DIR__ . '/vendor/autoload.php';
+if (file_exists($autoload)) {
+    require_once $autoload;
+}
+
+class hooks_ksf_FA_Investments extends hooks
+{
+    function __construct()
+    {
+        $this->module_name = 'ksf_FA_Investments';
+    }
+
+    /**
+     * @BABOK Related: FR-INV-007-001 getModuleConstants
+     * @BABOK Related: NFR-INV-007 traceability
+     */
+    public function getModuleConstants(&$data, $opts = null)
+    {
+        $constants = [
+            'KSF_FA_INVESTMENTS_MODULE_NAME' => KSF_FA_INVESTMENTS_MODULE_NAME,
+            'KSF_FA_INVESTMENTS_VERSION'     => KSF_FA_INVESTMENTS_VERSION,
+            'KSF_FA_INVESTMENTS_CAPABILITIES'=> KSF_FA_INVESTMENTS_CAPABILITIES,
+        ];
+        $data['constants'] = $constants;
+        $data['_module'] = $this->module_name;
+        return $constants;
+    }
+
+    /**
+     * @BABOK Related: FR-INV-007-002 getModuleCapabilities
+     * @BABOK Related: NFR-INV-007 traceability
+     */
+    public function getModuleCapabilities(&$data, $opts = null)
+    {
+        $capabilities = [
+            'invest_plans' => [
+                'description' => 'Investment plan CRUD and GL mapping',
+                'methods'     => ['search', 'exists', 'create', 'update', 'inactivate', 'delete'],
+                'dto'         => 'ksfraser\\FrontAccounting\\Investments\\DTO\\PlanDTO',
+            ],
+            'invest_securities' => [
+                'description' => 'Security / asset registry CRUD',
+                'methods'     => ['search', 'exists', 'create', 'update', 'delete'],
+                'dto'         => 'ksfraser\\FrontAccounting\\Investments\\DTO\\SecurityDTO',
+            ],
+            'invest_holdings' => [
+                'description' => 'Plan security holdings CRUD',
+                'methods'     => ['search', 'exists', 'create', 'update', 'delete'],
+                'dto'         => 'ksfraser\\FrontAccounting\\Investments\\DTO\\HoldingDTO',
+            ],
+            'invest_contributions' => [
+                'description' => 'Plan contributions posting',
+                'methods'     => ['search', 'exists', 'create', 'delete'],
+                'dto'         => 'ksfraser\\FrontAccounting\\Investments\\DTO\\ContributionDTO',
+            ],
+            'invest_withdrawals' => [
+                'description' => 'Plan withdrawals posting',
+                'methods'     => ['search', 'exists', 'create', 'delete'],
+                'dto'         => 'ksfraser\\FrontAccounting\\Investments\\DTO\\WithdrawalDTO',
+            ],
+            'invest_tax' => [
+                'description' => 'Tax-year ledger computation',
+                'methods'     => ['compute', 'summary'],
+                'dto'         => 'ksfraser\\FrontAccounting\\Investments\\DTO\\TaxPositionDTO',
+            ],
+            'invest_beneficiaries' => [
+                'description' => 'Plan beneficiaries and successor holder CRUD',
+                'methods'     => ['search', 'exists', 'create', 'update', 'delete'],
+                'dto'         => 'ksfraser\\FrontAccounting\\Investments\\DTO\\BeneficiaryDTO',
+            ],
+        ];
+        $data['capabilities'] = $capabilities;
+        $data['_module'] = $this->module_name;
+        return $capabilities;
+    }
+
+    /**
+     * @BABOK Related: FR-INV-007-003 hasCapability
+     * @BABOK Related: NFR-INV-007 traceability
+     */
+    public function hasCapability(&$data, $opts = null)
+    {
+        $capability = $opts['capability'] ?? $data['capability'] ?? null;
+        if ($capability === null) {
+            $data['has_capability'] = false;
+            $data['error'] = 'No capability specified';
+            return false;
+        }
+        $available = array_keys($this->getModuleCapabilities($data));
+        $hasCapability = in_array($capability, $available, true);
+        $data['has_capability'] = $hasCapability;
+        $data['capability_checked'] = $capability;
+        return $hasCapability;
+    }
+
+    /**
+     * @BABOK Related: FR-INV-007-004 respondToCapabilityRequest
+     * @BABOK Related: NFR-INV-007 traceability
+     */
+    public function respondToCapabilityRequest(&$data, $opts = null)
+    {
+        $request = $opts['request'] ?? $data['request'] ?? 'capabilities';
+        $data['request'] = $request;
+        $data['module'] = $this->module_name;
+
+        switch ($request) {
+            case 'capabilities':
+                return $this->getModuleCapabilities($data, $opts);
+            case 'constants':
+                return $this->getModuleConstants($data, $opts);
+            case (strpos($request, 'has:') === 0):
+                $capability = substr($request, 4);
+                return $this->hasCapability($data, ['capability' => $capability]);
+            case (strpos($request, 'invest:') === 0):
+                return $this->handleInvestRequest(substr($request, 7), $data, $opts);
+            default:
+                $data['error'] = 'Unknown request type: ' . $request;
+                return null;
+        }
+    }
+
+    /**
+     * @BABOK Related: FR-INV-007-005 handleInvestRequest
+     * @BABOK Related: NFR-INV-007 traceability
+     */
+    private function handleInvestRequest(string $action, &$data, $opts)
+    {
+        $this->ensureRuntimeAutoload();
+        switch ($action) {
+            case 'plans':
+                return $this->handlePlanRequest($opts['plan_action'] ?? $data['plan_action'] ?? 'search', $data, $opts);
+            case 'securities':
+                return $this->handleSecurityRequest($opts['security_action'] ?? $data['security_action'] ?? 'search', $data, $opts);
+            case 'holdings':
+                return $this->handleHoldingRequest($opts['holding_action'] ?? $data['holding_action'] ?? 'search', $data, $opts);
+            case 'contributions':
+                return $this->handleContributionRequest($opts['contribution_action'] ?? $data['contribution_action'] ?? 'search', $data, $opts);
+            case 'withdrawals':
+                return $this->handleWithdrawalRequest($opts['withdrawal_action'] ?? $data['withdrawal_action'] ?? 'search', $data, $opts);
+            case 'tax':
+                return $this->handleTaxRequest($opts['tax_action'] ?? $data['tax_action'] ?? 'compute', $data, $opts);
+            case 'beneficiaries':
+                return $this->handleBeneficiaryRequest($opts['beneficiary_action'] ?? $data['beneficiary_action'] ?? 'search', $data, $opts);
+            default:
+                $data['error'] = 'Unknown invest action: ' . $action;
+                return null;
+        }
+    }
+
+    /**
+     * @BABOK Related: FR-INV-001-001 plan dispatch
+     */
+    private function handlePlanRequest(string $action, &$data, $opts): ?array
+    {
+        $service = $this->getPlanService();
+        switch ($action) {
+            case 'search':
+                $result = $service->search($opts['criteria'] ?? $data['criteria'] ?? [], (int)($opts['limit'] ?? $data['limit'] ?? 100));
+                $data['result'] = $result;
+                return $result;
+            case 'exists':
+                $result = $service->exists($opts['code'] ?? $data['code'] ?? '');
+                $data['result'] = $result;
+                return $result;
+            case 'create':
+                $dto = $opts['dto'] ?? $data['dto'] ?? null;
+                $result = $service->create($dto);
+                $data['result'] = $result;
+                return $result;
+            case 'update':
+                $dto = $opts['dto'] ?? $data['dto'] ?? null;
+                $result = $service->update($dto);
+                $data['result'] = $result;
+                return $result;
+            case 'inactivate':
+                $result = $service->inactivate($opts['code'] ?? $data['code'] ?? '');
+                $data['result'] = $result;
+                return $result;
+            case 'delete':
+                $result = $service->delete($opts['code'] ?? $data['code'] ?? '');
+                $data['result'] = $result;
+                return $result;
+            default:
+                $data['error'] = 'Unknown plan action: ' . $action;
+                return null;
+        }
+    }
+
+    /**
+     * @BABOK Related: FR-INV-006-001 security dispatch
+     */
+    private function handleSecurityRequest(string $action, &$data, $opts): ?array
+    {
+        $service = $this->getSecurityService();
+        switch ($action) {
+            case 'search':
+                $result = $service->search($opts['criteria'] ?? $data['criteria'] ?? [], (int)($opts['limit'] ?? $data['limit'] ?? 100));
+                $data['result'] = $result;
+                return $result;
+            case 'exists':
+                $result = $service->exists($opts['symbol'] ?? $data['symbol'] ?? '');
+                $data['result'] = $result;
+                return $result;
+            case 'create':
+                $dto = $opts['dto'] ?? $data['dto'] ?? null;
+                $result = $service->create($dto);
+                $data['result'] = $result;
+                return $result;
+            case 'update':
+                $dto = $opts['dto'] ?? $data['dto'] ?? null;
+                $result = $service->update($dto);
+                $data['result'] = $result;
+                return $result;
+            case 'delete':
+                $result = $service->delete($opts['symbol'] ?? $data['symbol'] ?? '');
+                $data['result'] = $result;
+                return $result;
+            default:
+                $data['error'] = 'Unknown security action: ' . $action;
+                return null;
+        }
+    }
+
+    /**
+     * @BABOK Related: FR-INV-006-002 holding dispatch
+     */
+    private function handleHoldingRequest(string $action, &$data, $opts): ?array
+    {
+        $service = $this->getHoldingService();
+        switch ($action) {
+            case 'search':
+                $result = $service->search($opts['criteria'] ?? $data['criteria'] ?? [], (int)($opts['limit'] ?? $data['limit'] ?? 100));
+                $data['result'] = $result;
+                return $result;
+            case 'exists':
+                $result = $service->exists($opts['holding_id'] ?? $data['holding_id'] ?? 0);
+                $data['result'] = $result;
+                return $result;
+            case 'create':
+                $dto = $opts['dto'] ?? $data['dto'] ?? null;
+                $result = $service->create($dto);
+                $data['result'] = $result;
+                return $result;
+            case 'update':
+                $dto = $opts['dto'] ?? $data['dto'] ?? null;
+                $result = $service->update($dto);
+                $data['result'] = $result;
+                return $result;
+            case 'delete':
+                $result = $service->delete($opts['holding_id'] ?? $data['holding_id'] ?? 0);
+                $data['result'] = $result;
+                return $result;
+            default:
+                $data['error'] = 'Unknown holding action: ' . $action;
+                return null;
+        }
+    }
+
+    /**
+     * @BABOK Related: FR-INV-003-001 contribution dispatch
+     */
+    private function handleContributionRequest(string $action, &$data, $opts): ?array
+    {
+        $service = $this->getContributionService();
+        switch ($action) {
+            case 'search':
+                $result = $service->search($opts['criteria'] ?? $data['criteria'] ?? [], (int)($opts['limit'] ?? $data['limit'] ?? 100));
+                $data['result'] = $result;
+                return $result;
+            case 'exists':
+                $result = $service->exists($opts['contribution_id'] ?? $data['contribution_id'] ?? 0);
+                $data['result'] = $result;
+                return $result;
+            case 'create':
+                $dto = $opts['dto'] ?? $data['dto'] ?? null;
+                $result = $service->create($dto);
+                $data['result'] = $result;
+                return $result;
+            case 'delete':
+                $result = $service->delete($opts['contribution_id'] ?? $data['contribution_id'] ?? 0);
+                $data['result'] = $result;
+                return $result;
+            default:
+                $data['error'] = 'Unknown contribution action: ' . $action;
+                return null;
+        }
+    }
+
+    /**
+     * @BABOK Related: FR-INV-004-001 withdrawal dispatch
+     */
+    private function handleWithdrawalRequest(string $action, &$data, $opts): ?array
+    {
+        $service = $this->getWithdrawalService();
+        switch ($action) {
+            case 'search':
+                $result = $service->search($opts['criteria'] ?? $data['criteria'] ?? [], (int)($opts['limit'] ?? $data['limit'] ?? 100));
+                $data['result'] = $result;
+                return $result;
+            case 'exists':
+                $result = $service->exists($opts['withdrawal_id'] ?? $data['withdrawal_id'] ?? 0);
+                $data['result'] = $result;
+                return $result;
+            case 'create':
+                $dto = $opts['dto'] ?? $data['dto'] ?? null;
+                $result = $service->create($dto);
+                $data['result'] = $result;
+                return $result;
+            case 'delete':
+                $result = $service->delete($opts['withdrawal_id'] ?? $data['withdrawal_id'] ?? 0);
+                $data['result'] = $result;
+                return $result;
+            default:
+                $data['error'] = 'Unknown withdrawal action: ' . $action;
+                return null;
+        }
+    }
+
+    /**
+     * @BABOK Related: FR-INV-005-001 tax dispatch
+     */
+    private function handleTaxRequest(string $action, &$data, $opts): ?array
+    {
+        $service = $this->getTaxService();
+        switch ($action) {
+            case 'compute':
+                $result = $service->compute($opts['investor_id'] ?? $data['investor_id'] ?? 0, $opts['tax_year'] ?? $data['tax_year'] ?? date('Y'));
+                $data['result'] = $result;
+                return $result;
+            case 'summary':
+                $result = $service->summary($opts['investor_id'] ?? $data['investor_id'] ?? 0);
+                $data['result'] = $result;
+                return $result;
+            default:
+                $data['error'] = 'Unknown tax action: ' . $action;
+                return null;
+        }
+    }
+
+    /**
+     * @BABOK Related: FR-INV-014-001 beneficiary dispatch
+     */
+    private function handleBeneficiaryRequest(string $action, &$data, $opts): ?array
+    {
+        $service = $this->getBeneficiaryService();
+        switch ($action) {
+            case 'search':
+                $result = $service->search($opts['criteria'] ?? $data['criteria'] ?? [], (int)($opts['limit'] ?? $data['limit'] ?? 100));
+                $data['result'] = $result;
+                return $result;
+            case 'exists':
+                $result = $service->get($opts['beneficiary_id'] ?? $data['beneficiary_id'] ?? 0);
+                $data['result'] = $result;
+                return $result;
+            case 'create':
+                $dto = $opts['dto'] ?? $data['dto'] ?? null;
+                $result = $service->create($dto);
+                $data['result'] = $result;
+                return $result;
+            case 'update':
+                $dto = $opts['dto'] ?? $data['dto'] ?? null;
+                $result = $service->update($dto);
+                $data['result'] = $result;
+                return $result;
+            case 'delete':
+                $result = $service->delete($opts['beneficiary_id'] ?? $data['beneficiary_id'] ?? 0);
+                $data['result'] = $result;
+                return $result;
+            default:
+                $data['error'] = 'Unknown beneficiary action: ' . $action;
+                return null;
+        }
+    }
+
+    /**
+     * @return \ksfraser\FrontAccounting\Investments\Service\BeneficiaryService
+     * @since 1.0.0
+     * @BABook Related: FR-INV-014
+     */
+    private function getBeneficiaryService()
+    {
+        return new \ksfraser\FrontAccounting\Investments\Service\BeneficiaryService();
+    }
+
+    /**
+     * Ensure composer autoloader is available at runtime.
+     *
+     * @return void
+     * @since 1.0.0
+     * @BABOK Related: NFR-INV-003 composer dependencies
+     */
+    private function ensureRuntimeAutoload(): void
+    {
+        $autoload = __DIR__ . '/vendor/autoload.php';
+        if (!file_exists($autoload)) {
+            trigger_error('ksf_FA_Investments: vendor/autoload.php missing. Run composer install.', E_USER_WARNING);
+        }
+    }
+
+    /**
+     * @return \ksfraser\FrontAccounting\Investments\Service\PlanService
+     * @since 1.0.0
+     * @BABook Related: FR-INV-001
+     */
+    private function getPlanService()
+    {
+        return new \ksfraser\FrontAccounting\Investments\Service\PlanService();
+    }
+
+    /**
+     * @return \ksfraser\FrontAccounting\Investments\Service\SecurityService
+     * @since 1.0.0
+     * @BABook Related: FR-INV-006
+     */
+    private function getSecurityService()
+    {
+        return new \ksfraser\FrontAccounting\Investments\Service\SecurityService();
+    }
+
+    /**
+     * @return \ksfraser\FrontAccounting\Investments\Service\HoldingService
+     * @since 1.0.0
+     * @BABook Related: FR-INV-006
+     */
+    private function getHoldingService()
+    {
+        return new \ksfraser\FrontAccounting\Investments\Service\HoldingService();
+    }
+
+    /**
+     * @return \ksfraser\FrontAccounting\Investments\Service\ContributionService
+     * @since 1.0.0
+     * @BABook Related: FR-INV-003
+     */
+    private function getContributionService()
+    {
+        return new \ksfraser\FrontAccounting\Investments\Service\ContributionService();
+    }
+
+    /**
+     * @return \ksfraser\FrontAccounting\Investments\Service\WithdrawalService
+     * @since 1.0.0
+     * @BABook Related: FR-INV-004
+     */
+    private function getWithdrawalService()
+    {
+        return new \ksfraser\FrontAccounting\Investments\Service\WithdrawalService();
+    }
+
+    /**
+     * @return \ksfraser\FrontAccounting\Investments\Service\TaxEngineService
+     * @since 1.0.0
+     * @BABook Related: FR-INV-005
+     */
+    private function getTaxService()
+    {
+        return new \ksfraser\FrontAccounting\Investments\Service\TaxEngineService();
+    }
+
+    /**
+     * @BABOK Related: NFR-INV-004 security areas
+     */
+    function install_access()
+    {
+        $security_sections[SS_ksf_FA_Investments] = _('Investments');
+        $security_areas['SA_ksf_FA_InvestmentsVIEW'] = array(
+            SS_ksf_FA_Investments | 1,
+            _('View Investments')
+        );
+        $security_areas['SA_ksf_FA_InvestmentsMANAGE'] = array(
+            SS_ksf_FA_Investments | 2,
+            _('Manage Investments')
+        );
+        $security_areas['SA_ksf_FA_InvestmentsADMIN'] = array(
+            SS_ksf_FA_Investments | 3,
+            _('Administer Investments')
+        );
+        return array($security_areas, $security_sections);
+    }
+
+    /**
+     * Register module pages under an application shell, when supported.
+     *
+     * @param object $app
+     * @return void
+     * @since 1.0.0
+     * @BABOK Related: FR-INV-008 front controller
+     */
+    function install_options($app)
+    {
+        if (method_exists($this, 'add_module_app')) {
+            $this->add_module_app('invest_plans', _('Investment Plans'), 'modules/ksf_FA_Investments/index.php?view=plans', SA_ksf_FA_InvestmentsVIEW);
+            $this->add_module_app('invest_securities', _('Securities'), 'modules/ksf_FA_Investments/index.php?view=securities', SA_ksf_FA_InvestmentsVIEW);
+            $this->add_module_app('invest_tax', _('Tax'), 'modules/ksf_FA_Investments/index.php?view=tax', SA_ksf_FA_InvestmentsVIEW);
+            $this->add_module_app('invest_setup', _('Setup'), 'modules/ksf_FA_Investments/index.php?view=setup', SA_ksf_FA_InvestmentsMANAGE);
+        }
+    }
+
+    /**
+     * Install database schema on activation.
+     *
+     * @param int    $company
+     * @param bool   $check_only
+     * @return bool
+     * @since 1.0.0
+     * @BABOK Related: NFR-INV-003 TB_PREF convention
+     */
+    function activate_extension($company, $check_only = true)
+    {
+        ensure_composer_dependencies();
+
+        if (!$check_only) {
+            $updates = array(
+                'install.sql' => array($this->module_name),
+            );
+            return $this->update_databases($company, $updates, $check_only);
+        }
+        return true;
+    }
+
+    /**
+     * Ensure composer autoloader is available (standalone, used by lifecycle
+     * hooks where $this is the bound hooks object).
+     *
+     * @return bool
+     * @since 1.0.0
+     * @BABOK Related: NFR-INV-003 composer dependencies
+     */
+    function ensure_composer_dependencies()
+    {
+        $autoload = __DIR__ . '/vendor/autoload.php';
+        if (!file_exists($autoload)) {
+            trigger_error(_('ksf_FA_Investments requires composer dependencies. Run composer install.'), E_USER_WARNING);
+            return false;
+        }
+        return true;
+    }
+
+    /**
+     * @BABOK Related: NFR-INV-004 security areas cleanup
+     */
+    function deactivate_extension($company, $check_only = true)
+    {
+        if (!$check_only) {
+            remove_security_section(SS_ksf_FA_Investments);
+        }
+        return true;
+    }
+}

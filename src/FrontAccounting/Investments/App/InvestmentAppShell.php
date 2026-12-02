@@ -1,0 +1,57 @@
+<?php
+declare(strict_types=1);
+
+namespace ksfraser\FrontAccounting\Investments\App;
+
+use ksfraser\FrontAccounting\Common\App\AbstractAppShell;
+use ksfraser\FrontAccounting\Common\App\TabRegistration;
+use ksfraser\FrontAccounting\Investments\Controller\DashboardTabController;
+use ksfraser\FrontAccounting\Investments\Controller\PlansTabController;
+use ksfraser\FrontAccounting\Investments\Controller\SecuritiesTabController;
+use ksfraser\FrontAccounting\Investments\Controller\TaxTabController;
+use ksfraser\FrontAccounting\Investments\Controller\SetupTabController;
+
+/**
+ * InvestmentAppShell — application shell SRP for the Investments module.
+ *
+ * Registers the core tabs at construction time so the host page can resolve
+ * the per-view security area BEFORE session.inc. Fires the
+ * `invest_register_tabs` register-with-me hook on boot() so other modules can
+ * contribute tabs.
+ *
+ * @package ksf_FA_Investments
+ * @since   2.4.3-1
+ * @BABOK Related: FR-INV-008 front controller, ARCH-INV-002
+ */
+class InvestmentAppShell extends AbstractAppShell
+{
+    public function __construct(string $defaultView = 'dashboard')
+    {
+        parent::__construct('investments', 'index.php', 'view', $defaultView);
+        $this->registerCoreTabs();
+    }
+
+    protected function registerCoreTabs(): void
+    {
+        $tabs = [
+            ['key' => 'dashboard',    'label' => '&Dashboard',     'controller' => DashboardTabController::class,     'security' => 'SA_ksf_FA_InvestmentsVIEW'],
+            ['key' => 'plans',        'label' => '&Plans',         'controller' => PlansTabController::class,         'security' => 'SA_ksf_FA_InvestmentsVIEW'],
+            ['key' => 'securities',   'label' => '&Securities',    'controller' => SecuritiesTabController::class,    'security' => 'SA_ksf_FA_InvestmentsVIEW'],
+            ['key' => 'tax',          'label' => '&Tax',           'controller' => TaxTabController::class,          'security' => 'SA_ksf_FA_InvestmentsVIEW'],
+            ['key' => 'setup',        'label' => '&Setup',         'controller' => SetupTabController::class,        'security' => 'SA_ksf_FA_InvestmentsMANAGE'],
+        ];
+
+        $priority = 0;
+        foreach ($tabs as $tab) {
+            $this->registerTab(new TabRegistration(
+                $tab['key'],
+                $tab['label'],
+                $tab['security'],
+                $tab['controller'],
+                $priority,
+                0
+            ));
+            $priority += 10;
+        }
+    }
+}
