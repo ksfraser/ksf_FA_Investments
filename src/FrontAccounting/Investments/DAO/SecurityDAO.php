@@ -20,14 +20,14 @@ class SecurityDAO
         $this->table = TB_PREF . 'ksf_investment_securities';
     }
 
-    public function search(array $criteria, int $limit = 100): array
+    public function search(array $criteria, int $limit = 100, int $offset = 0): array
     {
         $conditions = [];
         if (isset($criteria['asset_class']) && $criteria['asset_class'] !== '') {
             $conditions[] = "asset_class = '" . mysqli_real_escape_string($GLOBALS['db'], $criteria['asset_class']) . "'";
         }
         $where = $conditions ? 'WHERE ' . implode(' AND ', $conditions) : '';
-        $sql = "SELECT * FROM {$this->table} {$where} LIMIT " . (int) $limit;
+        $sql = "SELECT * FROM {$this->table} {$where} LIMIT " . (int) $limit . " OFFSET " . (int) $offset;
         $res = db_query($sql, 'Could not search securities');
         $rows = [];
         while ($row = db_fetch_assoc($res)) {
@@ -82,5 +82,12 @@ class SecurityDAO
     {
         $sql = "DELETE FROM {$this->table} WHERE security_id = " . (int) $security_id;
         return (bool) db_query($sql, 'Could not delete security');
+    }
+
+    public function countAll(): int
+    {
+        $res = db_query("SELECT COUNT(*) AS c FROM {$this->table}", 'Could not count securities');
+        $row = db_fetch_assoc($res);
+        return (int) $row['c'];
     }
 }

@@ -49,7 +49,7 @@ class PlansTabController extends AbstractTabController
     protected function listRows(int $page, int $perPage): array
     {
         $service = new PlanService();
-        return $service->search([], $perPage);
+        return $service->search([], $perPage, ($page - 1) * $perPage);
     }
 
     protected function countRows(): int

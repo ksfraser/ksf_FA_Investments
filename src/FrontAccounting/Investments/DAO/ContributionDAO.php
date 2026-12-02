@@ -20,7 +20,7 @@ class ContributionDAO
         $this->table = TB_PREF . 'ksf_investment_contributions';
     }
 
-    public function search(array $criteria, int $limit = 100): array
+    public function search(array $criteria, int $limit = 100, int $offset = 0): array
     {
         $conditions = [];
         if (isset($criteria['plan_id'])) {
@@ -30,13 +30,21 @@ class ContributionDAO
             $conditions[] = "tax_year = " . (int) $criteria['tax_year'];
         }
         $where = $conditions ? 'WHERE ' . implode(' AND ', $conditions) : '';
-        $sql = "SELECT * FROM {$this->table} {$where} ORDER BY date_ DESC LIMIT " . (int) $limit;
+        $sql = "SELECT * FROM {$this->table} {$where} ORDER BY date_ DESC
+            LIMIT " . (int) $limit . " OFFSET " . (int) $offset;
         $res = db_query($sql, 'Could not search contributions');
         $rows = [];
         while ($row = db_fetch_assoc($res)) {
             $rows[] = $row;
         }
         return $rows;
+    }
+
+    public function countAll(): int
+    {
+        $res = db_query("SELECT COUNT(*) AS c FROM {$this->table}", 'Could not count contributions');
+        $row = db_fetch_assoc($res);
+        return (int) $row['c'];
     }
 
     public function create(ContributionDTO $dto): int

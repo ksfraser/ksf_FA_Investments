@@ -51,12 +51,13 @@ class SaleTabController extends AbstractTabController
     protected function listRows(int $page, int $perPage): array
     {
         $service = new SaleService();
-        return $service->search([], $perPage);
+        return $service->search([], $perPage, ($page - 1) * $perPage);
     }
 
     protected function countRows(): int
     {
-        return 0;
+        $service = new SaleService();
+        return $service->countAll();
     }
 
     protected function findRecord(string $pk): ?array

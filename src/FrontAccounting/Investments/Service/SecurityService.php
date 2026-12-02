@@ -34,9 +34,9 @@ class SecurityService
         $this->valuation = $valuation ?: new ValuationEngine();
     }
 
-    public function search(array $criteria, int $limit = 100): array
+    public function search(array $criteria, int $limit = 100, int $offset = 0): array
     {
-        return $this->dao->search($criteria, $limit);
+        return $this->dao->search($criteria, $limit, $offset);
     }
 
     public function exists(string $symbol): ?array

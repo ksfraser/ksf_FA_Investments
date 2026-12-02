@@ -47,12 +47,13 @@ class SecuritiesTabController extends AbstractTabController
     protected function listRows(int $page, int $perPage): array
     {
         $service = new SecurityService();
-        return $service->search([], $perPage);
+        return $service->search([], $perPage, ($page - 1) * $perPage);
     }
 
     protected function countRows(): int
     {
-        return 0;
+        $service = new SecurityService();
+        return $service->countAll();
     }
 
     protected function findRecord(string $pk): ?array

@@ -186,8 +186,13 @@ class SaleService
         ];
     }
 
-    public function search(array $criteria, int $limit = 100): array
+    public function search(array $criteria, int $limit = 100, int $offset = 0): array
     {
-        return $this->withdrawalDao->search($criteria, $limit);
+        return $this->withdrawalDao->search($criteria, $limit, $offset);
+    }
+
+    public function countAll(): int
+    {
+        return $this->withdrawalDao->countAll();
     }
 }

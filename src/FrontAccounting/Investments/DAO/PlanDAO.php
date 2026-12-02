@@ -23,7 +23,7 @@ class PlanDAO
         $this->table = TB_PREF . 'ksf_investment_plans';
     }
 
-    public function search(array $criteria, int $limit = 100): array
+    public function search(array $criteria, int $limit = 100, int $offset = 0): array
     {
         $conditions = [];
         if (isset($criteria['plan_type']) && $criteria['plan_type'] !== '') {
@@ -36,7 +36,7 @@ class PlanDAO
             $conditions[] = "status = '" . mysqli_real_escape_string($GLOBALS['db'], $criteria['status']) . "'";
         }
         $where = $conditions ? 'WHERE ' . implode(' AND ', $conditions) : '';
-        $sql = "SELECT * FROM {$this->table} {$where} LIMIT " . (int) $limit;
+        $sql = "SELECT * FROM {$this->table} {$where} LIMIT " . (int) $limit . " OFFSET " . (int) $offset;
         $res = db_query($sql, 'Could not search plans');
         $rows = [];
         while ($row = db_fetch_assoc($res)) {
