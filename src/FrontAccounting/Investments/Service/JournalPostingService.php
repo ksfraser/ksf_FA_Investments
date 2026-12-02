@@ -90,7 +90,7 @@ class JournalPostingService
     /**
      * Post a balanced journal: header + lines.
      *
-     * @param int $type
+     * @param int    $type      FA trans type (e.g. ST_JOURNAL)
      * @param string $date
      * @param JournalLine[] $lines
      * @param string $reference
@@ -98,7 +98,7 @@ class JournalPostingService
      * @since 2.4.3-1
      * @BABOK Related: FR-INV-003, FR-INV-004
      */
-    private function postJournal(int $type, string $date, array $lines, string $reference): int
+    public function postJournal(int $type, string $date, array $lines, string $reference): int
     {
         $transNo = $this->nextTransNo($type);
         $amount = array_sum(array_column($lines, 'amount')); // should be ~0; header uses total debit

@@ -27,6 +27,8 @@
 | FR-INV-016 | Multiple account management UI | `Controller/PlansTabController.php`, `DAO/PlanDAO.php`, `DAO/GLMappingDAO.php` | UT-INV-016-001-001 | Planned |
 | FR-INV-017 | Investment purchase screen | `Controller/PurchaseTabController.php`, `Service/PurchaseService.php`, `DTO/PurchaseDTO.php` | UT-INV-017-001-001 | Covered |
 | FR-INV-018 | Allow negative balance flag | `DAO/PlanDAO.php`, `Service/PlanService.php`, `Service/PurchaseService.php` | UT-INV-018-001-001 | Covered |
+| FR-INV-019 | Investment sale | `Controller/SaleTabController.php`, `Service/SaleService.php`, `DTO/SaleDTO.php` | UT-INV-019-001-001 | Covered |
+| FR-INV-020 | Asset transfer between accounts | `Controller/TransferTabController.php`, `Service/TransferService.php`, `DTO/TransferDTO.php` | UT-INV-020-001-001 | Covered |
 
 ---
 

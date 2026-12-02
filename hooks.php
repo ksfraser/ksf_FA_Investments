@@ -22,7 +22,7 @@ define('SS_ksf_FA_Investments', 157 << 8);
 
 define('KSF_FA_INVESTMENTS_MODULE_NAME', 'ksf_FA_Investments');
 define('KSF_FA_INVESTMENTS_VERSION', '2.4.3-1');
-define('KSF_FA_INVESTMENTS_CAPABILITIES', 'invest_plans,invest_securities,invest_holdings,invest_contributions,invest_withdrawals,invest_tax,invest_beneficiaries,invest_purchase');
+define('KSF_FA_INVESTMENTS_CAPABILITIES', 'invest_plans,invest_securities,invest_holdings,invest_contributions,invest_withdrawals,invest_tax,invest_beneficiaries,invest_purchase,invest_sale,invest_transfer');
 
 require_once __DIR__ . '/ComposerDependencies.php';
 \ksfraser\FrontAccounting\Investments\Utils\ComposerDependencies::ensure(__DIR__);
@@ -102,6 +102,16 @@ class hooks_ksf_FA_Investments extends hooks
                 'methods'     => ['create', 'search'],
                 'dto'         => 'ksfraser\\FrontAccounting\\Investments\\DTO\\PurchaseDTO',
             ],
+            'invest_sale' => [
+                'description' => 'Sell an asset held within a registered account',
+                'methods'     => ['create', 'search'],
+                'dto'         => 'ksfraser\\FrontAccounting\\Investments\\DTO\\SaleDTO',
+            ],
+            'invest_transfer' => [
+                'description' => 'Transfer a security holding in-kind between accounts',
+                'methods'     => ['create', 'search'],
+                'dto'         => 'ksfraser\\FrontAccounting\\Investments\\DTO\\TransferDTO',
+            ],
         ];
         $data['capabilities'] = $capabilities;
         $data['_module'] = $this->module_name;
@@ -177,6 +187,10 @@ class hooks_ksf_FA_Investments extends hooks
                 return $this->handleBeneficiaryRequest($opts['beneficiary_action'] ?? $data['beneficiary_action'] ?? 'search', $data, $opts);
             case 'purchase':
                 return $this->handlePurchaseRequest($opts['purchase_action'] ?? $data['purchase_action'] ?? 'create', $data, $opts);
+            case 'sale':
+                return $this->handleSaleRequest($opts['sale_action'] ?? $data['sale_action'] ?? 'create', $data, $opts);
+            case 'transfer':
+                return $this->handleTransferRequest($opts['transfer_action'] ?? $data['transfer_action'] ?? 'create', $data, $opts);
             default:
                 $data['error'] = 'Unknown invest action: ' . $action;
                 return null;
@@ -431,6 +445,50 @@ class hooks_ksf_FA_Investments extends hooks
     }
 
     /**
+     * @BABOK Related: FR-INV-019-001 sale dispatch
+     */
+    private function handleSaleRequest(string $action, &$data, $opts): ?array
+    {
+        $service = $this->getSaleService();
+        switch ($action) {
+            case 'create':
+                $dto = $opts['dto'] ?? $data['dto'] ?? null;
+                $result = $service->create($dto);
+                $data['result'] = $result;
+                return $result;
+            case 'search':
+                $result = $service->search($opts['criteria'] ?? $data['criteria'] ?? [], (int)($opts['limit'] ?? $data['limit'] ?? 100));
+                $data['result'] = $result;
+                return $result;
+            default:
+                $data['error'] = 'Unknown sale action: ' . $action;
+                return null;
+        }
+    }
+
+    /**
+     * @BABOK Related: FR-INV-020-001 transfer dispatch
+     */
+    private function handleTransferRequest(string $action, &$data, $opts): ?array
+    {
+        $service = $this->getTransferService();
+        switch ($action) {
+            case 'create':
+                $dto = $opts['dto'] ?? $data['dto'] ?? null;
+                $result = $service->create($dto);
+                $data['result'] = $result;
+                return $result;
+            case 'search':
+                $result = $service->search($opts['criteria'] ?? $data['criteria'] ?? [], (int)($opts['limit'] ?? $data['limit'] ?? 100));
+                $data['result'] = $result;
+                return $result;
+            default:
+                $data['error'] = 'Unknown transfer action: ' . $action;
+                return null;
+        }
+    }
+
+    /**
      * @return \ksfraser\FrontAccounting\Investments\Service\BeneficiaryService
      * @since 1.0.0
      * @BABook Related: FR-INV-014
@@ -448,6 +506,26 @@ class hooks_ksf_FA_Investments extends hooks
     private function getPurchaseService()
     {
         return new \ksfraser\FrontAccounting\Investments\Service\PurchaseService();
+    }
+
+    /**
+     * @return \ksfraser\FrontAccounting\Investments\Service\SaleService
+     * @since 1.0.0
+     * @BABook Related: FR-INV-019
+     */
+    private function getSaleService()
+    {
+        return new \ksfraser\FrontAccounting\Investments\Service\SaleService();
+    }
+
+    /**
+     * @return \ksfraser\FrontAccounting\Investments\Service\TransferService
+     * @since 1.0.0
+     * @BABook Related: FR-INV-020
+     */
+    private function getTransferService()
+    {
+        return new \ksfraser\FrontAccounting\Investments\Service\TransferService();
     }
 
     /**
