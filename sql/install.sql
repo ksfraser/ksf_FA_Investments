@@ -70,6 +70,7 @@ CREATE TABLE IF NOT EXISTS `0_ksf_investment_plans` (
     `open_date` date DEFAULT NULL,
     `status` varchar(20) NOT NULL DEFAULT 'active',
     `track_securities` tinyint(1) NOT NULL DEFAULT '0',
+    `allow_negative_balance` tinyint(1) NOT NULL DEFAULT '0',
     `death_date` date DEFAULT NULL,
     -- Beneficial owner of the account. A person may hold multiple accounts of
     -- the same type (e.g. a TFSA at several institutions); each plan row is one

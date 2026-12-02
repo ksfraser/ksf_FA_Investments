@@ -19,6 +19,7 @@ class PlanDTO
     public $open_date;
     public $status = 'active';
     public $track_securities = false;
+    public $allow_negative_balance = false;
     public $death_date;
     public $beneficial_owner_name = '';
     public $has_successor_holder = false;
@@ -37,6 +38,7 @@ class PlanDTO
         $this->open_date                    = $data['open_date'] ?? null;
         $this->status                       = $data['status'] ?? 'active';
         $this->track_securities             = (bool) ($data['track_securities'] ?? false);
+        $this->allow_negative_balance       = (bool) ($data['allow_negative_balance'] ?? false);
         $this->death_date                   = $data['death_date'] ?? null;
         $this->beneficial_owner_name        = $data['beneficial_owner_name'] ?? '';
         $this->has_successor_holder         = (bool) ($data['has_successor_holder'] ?? false);

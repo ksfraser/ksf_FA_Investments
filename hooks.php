@@ -22,7 +22,7 @@ define('SS_ksf_FA_Investments', 157 << 8);
 
 define('KSF_FA_INVESTMENTS_MODULE_NAME', 'ksf_FA_Investments');
 define('KSF_FA_INVESTMENTS_VERSION', '2.4.3-1');
-define('KSF_FA_INVESTMENTS_CAPABILITIES', 'invest_plans,invest_securities,invest_holdings,invest_contributions,invest_withdrawals,invest_tax,invest_beneficiaries');
+define('KSF_FA_INVESTMENTS_CAPABILITIES', 'invest_plans,invest_securities,invest_holdings,invest_contributions,invest_withdrawals,invest_tax,invest_beneficiaries,invest_purchase');
 
 require_once __DIR__ . '/ComposerDependencies.php';
 \ksfraser\FrontAccounting\Investments\Utils\ComposerDependencies::ensure(__DIR__);
@@ -97,6 +97,11 @@ class hooks_ksf_FA_Investments extends hooks
                 'methods'     => ['search', 'exists', 'create', 'update', 'delete'],
                 'dto'         => 'ksfraser\\FrontAccounting\\Investments\\DTO\\BeneficiaryDTO',
             ],
+            'invest_purchase' => [
+                'description' => 'Purchase an asset within a registered account',
+                'methods'     => ['create', 'search'],
+                'dto'         => 'ksfraser\\FrontAccounting\\Investments\\DTO\\PurchaseDTO',
+            ],
         ];
         $data['capabilities'] = $capabilities;
         $data['_module'] = $this->module_name;
@@ -170,6 +175,8 @@ class hooks_ksf_FA_Investments extends hooks
                 return $this->handleTaxRequest($opts['tax_action'] ?? $data['tax_action'] ?? 'compute', $data, $opts);
             case 'beneficiaries':
                 return $this->handleBeneficiaryRequest($opts['beneficiary_action'] ?? $data['beneficiary_action'] ?? 'search', $data, $opts);
+            case 'purchase':
+                return $this->handlePurchaseRequest($opts['purchase_action'] ?? $data['purchase_action'] ?? 'create', $data, $opts);
             default:
                 $data['error'] = 'Unknown invest action: ' . $action;
                 return null;
@@ -402,6 +409,28 @@ class hooks_ksf_FA_Investments extends hooks
     }
 
     /**
+     * @BABOK Related: FR-INV-017-001 purchase dispatch
+     */
+    private function handlePurchaseRequest(string $action, &$data, $opts): ?array
+    {
+        $service = $this->getPurchaseService();
+        switch ($action) {
+            case 'create':
+                $dto = $opts['dto'] ?? $data['dto'] ?? null;
+                $result = $service->create($dto);
+                $data['result'] = $result;
+                return $result;
+            case 'search':
+                $result = $service->search($opts['criteria'] ?? $data['criteria'] ?? [], (int)($opts['limit'] ?? $data['limit'] ?? 100));
+                $data['result'] = $result;
+                return $result;
+            default:
+                $data['error'] = 'Unknown purchase action: ' . $action;
+                return null;
+        }
+    }
+
+    /**
      * @return \ksfraser\FrontAccounting\Investments\Service\BeneficiaryService
      * @since 1.0.0
      * @BABook Related: FR-INV-014
@@ -409,6 +438,16 @@ class hooks_ksf_FA_Investments extends hooks
     private function getBeneficiaryService()
     {
         return new \ksfraser\FrontAccounting\Investments\Service\BeneficiaryService();
+    }
+
+    /**
+     * @return \ksfraser\FrontAccounting\Investments\Service\PurchaseService
+     * @since 1.0.0
+     * @BABook Related: FR-INV-017
+     */
+    private function getPurchaseService()
+    {
+        return new \ksfraser\FrontAccounting\Investments\Service\PurchaseService();
     }
 
     /**

@@ -5,7 +5,7 @@
 ## Description
 The module shall create/map GL accounts per plan type × role. Roles: investment
 asset, unrealized gain, unrealized loss, dividend income, interest income,
-contribution clearing, withdrawal clearing, income tax prepaid (asset),
+contribution clearing, funding clearing, withdrawal clearing, income tax prepaid (asset),
 withdrawal offset (equity), withdrawal income, income tax expense, tax payable.
 Admin mapping wizard maps roles to existing FA GL accounts; activation may seed
 Canada defaults via NativeResponder `CREATE_GL_ACCOUNT`. Other countries stubbed.

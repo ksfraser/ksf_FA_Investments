@@ -24,6 +24,9 @@
 | FR-INV-013 | Multiple accounts per owner | `DAO/PlanDAO.php`, `Service/PlanService.php`, `sql/install.sql` | UT-INV-013-001-001 | Covered |
 | FR-INV-014 | Beneficiaries revocable/irrevocable | `DAO/BeneficiaryDAO.php`, `Service/BeneficiaryService.php`, `DTO/BeneficiaryDTO.php` | UT-INV-014-001-001, -002 | Covered |
 | FR-INV-015 | Successor holder, no deemed disposition | `Service/BeneficiaryService.php`, `DAO/PlanDAO.php` | UT-INV-015-001-001, -002 | Covered |
+| FR-INV-016 | Multiple account management UI | `Controller/PlansTabController.php`, `DAO/PlanDAO.php`, `DAO/GLMappingDAO.php` | UT-INV-016-001-001 | Planned |
+| FR-INV-017 | Investment purchase screen | `Controller/PurchaseTabController.php`, `Service/PurchaseService.php`, `DTO/PurchaseDTO.php` | UT-INV-017-001-001 | Covered |
+| FR-INV-018 | Allow negative balance flag | `DAO/PlanDAO.php`, `Service/PlanService.php`, `Service/PurchaseService.php` | UT-INV-018-001-001 | Covered |
 
 ---
 

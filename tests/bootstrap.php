@@ -55,7 +55,7 @@ if (!function_exists('get_next_trans_no')) {
     }
 }
 if (!function_exists('hook_invoke_first')) {
-    function hook_invoke_first($module, $verb, &$data, $opts = null)
+    function hook_invoke_first($module, $verb, $data, $opts = null)
     {
         return null;
     }

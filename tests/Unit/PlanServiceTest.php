@@ -59,4 +59,19 @@ class PlanServiceTest extends TestCase
         $this->assertTrue($r2['success']);
         $this->assertNotSame($r1['plan_id'], $r2['plan_id']);
     }
+
+    public function testAllowNegativeBalanceStored(): void
+    {
+        $glMapping = $this->createMock(GLMappingDAO::class);
+        $glMapping->method('getCode')->willReturn('1234');
+        $planDao = $this->createMock(PlanDAO::class);
+        $planDao->expects($this->once())->method('create')->with($this->callback(function ($dto) {
+            return $dto->allow_negative_balance === true;
+        }))->willReturn(8);
+        $service = new PlanService($planDao, $glMapping);
+
+        $dto = new PlanDTO(['plan_type' => 'TFSA', 'account_number' => 'TFSA-MARGIN', 'allow_negative_balance' => true]);
+        $result = $service->create($dto);
+        $this->assertTrue($result['success']);
+    }
 }

@@ -59,7 +59,7 @@ class PlanDAO
     {
         $sql = "INSERT INTO {$this->table} (
             plan_type, investor_id, debtor_no, account_number, open_date,
-            status, track_securities, death_date,
+            status, track_securities, allow_negative_balance, death_date,
             beneficial_owner_name, has_successor_holder, successor_holder_name, successor_holder_investor_id
         ) VALUES (
             '" . mysqli_real_escape_string($GLOBALS['db'], $dto->plan_type) . "',
@@ -69,6 +69,7 @@ class PlanDAO
             '" . mysqli_real_escape_string($GLOBALS['db'], $dto->open_date ?? '') . "',
             '" . mysqli_real_escape_string($GLOBALS['db'], $dto->status) . "',
             " . ($dto->track_securities ? 1 : 0) . ",
+            " . ($dto->allow_negative_balance ? 1 : 0) . ",
             '" . mysqli_real_escape_string($GLOBALS['db'], $dto->death_date ?? '') . "',
             '" . mysqli_real_escape_string($GLOBALS['db'], $dto->beneficial_owner_name) . "',
             " . ($dto->has_successor_holder ? 1 : 0) . ",
@@ -87,6 +88,7 @@ class PlanDAO
             plan_type = '" . mysqli_real_escape_string($GLOBALS['db'], $dto->plan_type) . "',
             status = '" . mysqli_real_escape_string($GLOBALS['db'], $dto->status) . "',
             track_securities = " . ($dto->track_securities ? 1 : 0) . ",
+            allow_negative_balance = " . ($dto->allow_negative_balance ? 1 : 0) . ",
             death_date = '" . mysqli_real_escape_string($GLOBALS['db'], $dto->death_date ?? '') . "',
             beneficial_owner_name = '" . mysqli_real_escape_string($GLOBALS['db'], $dto->beneficial_owner_name) . "',
             has_successor_holder = " . ($dto->has_successor_holder ? 1 : 0) . ",
