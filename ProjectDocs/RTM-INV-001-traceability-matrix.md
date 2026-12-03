@@ -38,6 +38,9 @@
 | FR-INV-027 | Plan rule enforcement | `Service/PlanRuleEnforcementService.php`, `Controller/RulesTabController.php` | UT-INV-027-001-001 | Covered |
 | FR-INV-028 | Tax slip generation | `Service/TaxSlipService.php`, `Controller/TaxSlipTabController.php` | UT-INV-028-001-001 | Covered |
 | FR-INV-029 | Wealth aggregation per owner | `Service/OwnerWealthService.php`, `DTO/WealthSummaryVO.php`, `Controller/WealthTabController.php`, `Controller/OwnersTabController.php` | UT-INV-029-001-001 | Covered |
+| FR-INV-030 | Investment transaction register (inv_trans) | `DAO/InvTransDAO.php`, `Service/InvTransService.php`, `DTO/InvTransDTO.php` | UT-INV-030-001-001 | Covered |
+| FR-INV-031 | Investment transaction report | `Controller/TransactionReportTabController.php`, `Service/InvestmentTransactionReportService.php`, `DAO/TransactionReportDAO.php`, `DTO/TransactionReportDTO.php` | UT-INV-031-001-001 | Covered |
+| FR-INV-032 | Investment transaction export (CSV/PDF) | `Controller/TransactionReportTabController.php`, `Service/InvestmentTransactionReportService.php` | UT-INV-032-001-001 | Covered |
 
 ---
 

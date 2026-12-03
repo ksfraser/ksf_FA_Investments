@@ -31,6 +31,7 @@ use ksfraser\FrontAccounting\Investments\Controller\AnnuityTabController;
 use ksfraser\FrontAccounting\Investments\Controller\OptionsTabController;
 use ksfraser\FrontAccounting\Investments\Controller\HBPLLPTabController;
 use ksfraser\FrontAccounting\Investments\Controller\DeathEventTabController;
+use ksfraser\FrontAccounting\Investments\Controller\TransactionReportTabController;
 
 /**
  * InvestmentAppShell — application shell SRP for the Investments module.
@@ -80,6 +81,7 @@ class InvestmentAppShell extends AbstractAppShell
             ['key' => 'options',        'label' => '&Options',       'controller' => OptionsTabController::class,       'security' => 'SA_ksf_FA_InvestmentsVIEW'],
             ['key' => 'hbp_llp',        'label' => '&HBP/LLP',       'controller' => HBPLLPTabController::class,        'security' => 'SA_ksf_FA_InvestmentsVIEW'],
             ['key' => 'death_events',   'label' => '&Death Events',  'controller' => DeathEventTabController::class,      'security' => 'SA_ksf_FA_InvestmentsVIEW'],
+            ['key' => 'transactions',   'label' => '&Transactions',  'controller' => TransactionReportTabController::class,'security' => 'SA_ksf_FA_InvestmentsVIEW'],
             ['key' => 'setup',          'label' => '&Setup',         'controller' => SetupTabController::class,         'security' => 'SA_ksf_FA_InvestmentsMANAGE'],
         ];
 
