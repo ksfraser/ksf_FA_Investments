@@ -337,3 +337,278 @@ ALTER TABLE `0_ksf_investment_beneficiaries`
     ADD COLUMN `contact_id` int(11) DEFAULT NULL AFTER `crm_person_id`,
     ADD KEY `crm_person_id` (`crm_person_id`);
 
+-- ACB (Adjusted Cost Base) tracking per security per plan - tracks the cost
+-- base of each security holding for capital gains/losses calculation on
+-- disposition. Each buy/sell/transfer creates an ACB transaction row.
+CREATE TABLE IF NOT EXISTS `0_ksf_investment_acb_transactions` (
+    `acb_transaction_id` int(11) NOT NULL AUTO_INCREMENT,
+    `plan_id` int(11) NOT NULL DEFAULT '0',
+    `security_id` int(11) NOT NULL DEFAULT '0',
+    `symbol` varchar(20) NOT NULL DEFAULT '',
+    `sub_type` varchar(30) NOT NULL DEFAULT '',
+    `quantity` decimal(18,6) NOT NULL DEFAULT '0.000000',
+    `price_per_unit` decimal(18,6) NOT NULL DEFAULT '0.000000',
+    `total_cost` decimal(18,6) NOT NULL DEFAULT '0.000000',
+    `acb_per_unit_after` decimal(18,6) NOT NULL DEFAULT '0.000000',
+    `total_acb_after` decimal(18,6) NOT NULL DEFAULT '0.000000',
+    `capital_gain_loss` decimal(18,6) NOT NULL DEFAULT '0.000000',
+    `superficial_loss` decimal(18,6) NOT NULL DEFAULT '0.000000',
+    `gl_trans_id` int(11) DEFAULT NULL,
+    `transaction_date` date NOT NULL DEFAULT '0000-00-00',
+    `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+    PRIMARY KEY (`acb_transaction_id`),
+    KEY `plan_id` (`plan_id`),
+    KEY `security_id` (`security_id`),
+    KEY `symbol` (`symbol`),
+    KEY `transaction_date` (`transaction_date`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- GICs / T-Bills / Guaranteed Investment Accounts - term deposits with fixed
+-- term, interest rate, compounding frequency, maturity date, early withdrawal
+-- penalties, and renewal rules.
+CREATE TABLE IF NOT EXISTS `0_ksf_investment_guaranteed_investments` (
+    `gi_id` int(11) NOT NULL AUTO_INCREMENT,
+    `plan_id` int(11) NOT NULL DEFAULT '0',
+    `institution` varchar(100) NOT NULL DEFAULT '',
+    `investment_type` varchar(30) NOT NULL DEFAULT '',
+    `principal_amount` decimal(15,2) NOT NULL DEFAULT '0.00',
+    `interest_rate` decimal(6,4) NOT NULL DEFAULT '0.0000',
+    `compounding_frequency` varchar(20) NOT NULL DEFAULT '',
+    `term_months` int(11) NOT NULL DEFAULT '0',
+    `issue_date` date NOT NULL DEFAULT '0000-00-00',
+    `maturity_date` date NOT NULL DEFAULT '0000-00-00',
+    `early_withdrawal_penalty_pct` decimal(6,4) NOT NULL DEFAULT '0.0000',
+    `auto_renew` tinyint(1) NOT NULL DEFAULT '0',
+    `redeemable` tinyint(1) NOT NULL DEFAULT '0',
+    `current_value` decimal(15,2) NOT NULL DEFAULT '0.00',
+    `status` varchar(20) NOT NULL DEFAULT '',
+    `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+    `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
+    PRIMARY KEY (`gi_id`),
+    KEY `plan_id` (`plan_id`),
+    KEY `maturity_date` (`maturity_date`),
+    KEY `status` (`status`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Bonds - coupon, maturity, yield-to-maturity, credit rating, face value.
+CREATE TABLE IF NOT EXISTS `0_ksf_investment_bonds` (
+    `bond_id` int(11) NOT NULL AUTO_INCREMENT,
+    `plan_id` int(11) NOT NULL DEFAULT '0',
+    `security_id` int(11) DEFAULT NULL,
+    `issuer` varchar(100) NOT NULL DEFAULT '',
+    `issuer_type` varchar(30) NOT NULL DEFAULT '',
+    `face_value` decimal(15,2) NOT NULL DEFAULT '0.00',
+    `coupon_rate` decimal(6,4) NOT NULL DEFAULT '0.0000',
+    `coupon_frequency` varchar(20) NOT NULL DEFAULT '',
+    `issue_date` date NOT NULL DEFAULT '0000-00-00',
+    `maturity_date` date NOT NULL DEFAULT '0000-00-00',
+    `yield_to_maturity` decimal(6,4) NOT NULL DEFAULT '0.0000',
+    `credit_rating` varchar(10) NOT NULL DEFAULT '',
+    `credit_agency` varchar(30) NOT NULL DEFAULT '',
+    `current_market_value` decimal(15,2) NOT NULL DEFAULT '0.00',
+    `acquired_price` decimal(15,2) NOT NULL DEFAULT '0.00',
+    `status` varchar(20) NOT NULL DEFAULT '',
+    `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+    `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
+    PRIMARY KEY (`bond_id`),
+    KEY `plan_id` (`plan_id`),
+    KEY `security_id` (`security_id`),
+    KEY `maturity_date` (`maturity_date`),
+    KEY `status` (`status`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Real estate (personal, not landlord/rental) - address, type, purchase price,
+-- appraisal cycle, property tax, mortgage balance, insurance.
+CREATE TABLE IF NOT EXISTS `0_ksf_investment_real_estate` (
+    `re_id` int(11) NOT NULL AUTO_INCREMENT,
+    `plan_id` int(11) DEFAULT NULL,
+    `owner_id` int(11) DEFAULT NULL,
+    `property_type` varchar(30) NOT NULL DEFAULT '',
+    `address` varchar(255) NOT NULL DEFAULT '',
+    `city` varchar(100) NOT NULL DEFAULT '',
+    `province` varchar(10) NOT NULL DEFAULT '',
+    `postal_code` varchar(10) NOT NULL DEFAULT '',
+    `purchase_date` date NOT NULL DEFAULT '0000-00-00',
+    `purchase_price` decimal(15,2) NOT NULL DEFAULT '0.00',
+    `current_appraised_value` decimal(15,2) NOT NULL DEFAULT '0.00',
+    `last_appraisal_date` date DEFAULT NULL,
+    `next_appraisal_date` date DEFAULT NULL,
+    `mortgage_balance` decimal(15,2) NOT NULL DEFAULT '0.00',
+    `annual_property_tax` decimal(10,2) NOT NULL DEFAULT '0.00',
+    `annual_insurance` decimal(10,2) NOT NULL DEFAULT '0.00',
+    `status` varchar(20) NOT NULL DEFAULT '',
+    `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+    `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
+    PRIMARY KEY (`re_id`),
+    KEY `plan_id` (`plan_id`),
+    KEY `owner_id` (`owner_id`),
+    KEY `province` (`province`),
+    KEY `status` (`status`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Precious metals - physical vs paper, weight, purity, storage location,
+-- spot price vs premium.
+CREATE TABLE IF NOT EXISTS `0_ksf_investment_precious_metals` (
+    `pm_id` int(11) NOT NULL AUTO_INCREMENT,
+    `plan_id` int(11) DEFAULT NULL,
+    `metal_type` varchar(30) NOT NULL DEFAULT '',
+    `holding_type` varchar(30) NOT NULL DEFAULT '',
+    `weight_oz` decimal(18,6) NOT NULL DEFAULT '0.000000',
+    `purity` decimal(6,4) NOT NULL DEFAULT '0.0000',
+    `purchase_price_per_oz` decimal(15,2) NOT NULL DEFAULT '0.00',
+    `current_spot_price_per_oz` decimal(15,2) NOT NULL DEFAULT '0.00',
+    `storage_location` varchar(100) NOT NULL DEFAULT '',
+    `storage_fee_annual` decimal(10,2) NOT NULL DEFAULT '0.00',
+    `insurance_annual` decimal(10,2) NOT NULL DEFAULT '0.00',
+    `acquired_date` date NOT NULL DEFAULT '0000-00-00',
+    `status` varchar(20) NOT NULL DEFAULT '',
+    `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+    `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
+    PRIMARY KEY (`pm_id`),
+    KEY `plan_id` (`plan_id`),
+    KEY `metal_type` (`metal_type`),
+    KEY `holding_type` (`holding_type`),
+    KEY `status` (`status`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Segregated funds - insurance guarantees (maturity guarantee %, death benefit
+-- guarantee %), reset features, insurance wrapper.
+CREATE TABLE IF NOT EXISTS `0_ksf_investment_segregated_funds` (
+    `sf_id` int(11) NOT NULL AUTO_INCREMENT,
+    `plan_id` int(11) NOT NULL DEFAULT '0',
+    `security_id` int(11) DEFAULT NULL,
+    `fund_name` varchar(100) NOT NULL DEFAULT '',
+    `insurance_company` varchar(100) NOT NULL DEFAULT '',
+    `contract_number` varchar(50) NOT NULL DEFAULT '',
+    `maturity_guarantee_pct` decimal(6,4) NOT NULL DEFAULT '0.0000',
+    `death_benefit_guarantee_pct` decimal(6,4) NOT NULL DEFAULT '0.0000',
+    `reset_feature` tinyint(1) NOT NULL DEFAULT '0',
+    `last_reset_date` date DEFAULT NULL,
+    `next_reset_date` date DEFAULT NULL,
+    `maturity_date` date DEFAULT NULL,
+    `annuitant_age` int(11) DEFAULT NULL,
+    `beneficiary_on_death` tinyint(1) NOT NULL DEFAULT '0',
+    `current_value` decimal(15,2) NOT NULL DEFAULT '0.00',
+    `guaranteed_value` decimal(15,2) NOT NULL DEFAULT '0.00',
+    `status` varchar(20) NOT NULL DEFAULT '',
+    `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+    `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
+    PRIMARY KEY (`sf_id`),
+    KEY `plan_id` (`plan_id`),
+    KEY `security_id` (`security_id`),
+    KEY `maturity_date` (`maturity_date`),
+    KEY `status` (`status`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Annuities - payout schedule, life-contingent vs period certain, commencement
+-- date, beneficiary options.
+CREATE TABLE IF NOT EXISTS `0_ksf_investment_annuities` (
+    `annuity_id` int(11) NOT NULL AUTO_INCREMENT,
+    `plan_id` int(11) DEFAULT NULL,
+    `annuitant_crm_person_id` int(11) DEFAULT NULL,
+    `issuer` varchar(100) NOT NULL DEFAULT '',
+    `contract_number` varchar(50) NOT NULL DEFAULT '',
+    `annuity_type` varchar(30) NOT NULL DEFAULT '',
+    `purchase_price` decimal(15,2) NOT NULL DEFAULT '0.00',
+    `monthly_payout` decimal(10,2) NOT NULL DEFAULT '0.00',
+    `payout_frequency` varchar(20) NOT NULL DEFAULT '',
+    `commencement_date` date NOT NULL DEFAULT '0000-00-00',
+    `deferral_period_months` int(11) NOT NULL DEFAULT '0',
+    `period_certain_years` int(11) DEFAULT NULL,
+    `guarantee_period_years` int(11) DEFAULT NULL,
+    `beneficiary_on_death` tinyint(1) NOT NULL DEFAULT '0',
+    `spousal_continuation` tinyint(1) NOT NULL DEFAULT '0',
+    `current_value` decimal(15,2) NOT NULL DEFAULT '0.00',
+    `status` varchar(20) NOT NULL DEFAULT '',
+    `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+    `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
+    PRIMARY KEY (`annuity_id`),
+    KEY `plan_id` (`plan_id`),
+    KEY `annuitant_crm_person_id` (`annuitant_crm_person_id`),
+    KEY `commencement_date` (`commencement_date`),
+    KEY `status` (`status`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Options - call/put, strike price, expiry, underlying security.
+CREATE TABLE IF NOT EXISTS `0_ksf_investment_options` (
+    `option_id` int(11) NOT NULL AUTO_INCREMENT,
+    `plan_id` int(11) NOT NULL DEFAULT '0',
+    `underlying_security_id` int(11) DEFAULT NULL,
+    `underlying_symbol` varchar(20) NOT NULL DEFAULT '',
+    `option_type` varchar(10) NOT NULL DEFAULT '',
+    `position_type` varchar(10) NOT NULL DEFAULT '',
+    `strike_price` decimal(15,4) NOT NULL DEFAULT '0.0000',
+    `contract_size` int(11) NOT NULL DEFAULT '100',
+    `number_of_contracts` int(11) NOT NULL DEFAULT '0',
+    `expiry_date` date NOT NULL DEFAULT '0000-00-00',
+    `premium_paid_per_contract` decimal(10,4) NOT NULL DEFAULT '0.0000',
+    `current_market_price_per_contract` decimal(10,4) NOT NULL DEFAULT '0.0000',
+    `implied_volatility` decimal(6,4) NOT NULL DEFAULT '0.0000',
+    `delta` decimal(6,4) NOT NULL DEFAULT '0.0000',
+    `status` varchar(20) NOT NULL DEFAULT '',
+    `opened_date` date NOT NULL DEFAULT '0000-00-00',
+    `closed_date` date DEFAULT NULL,
+    `realized_pnl` decimal(15,2) NOT NULL DEFAULT '0.00',
+    `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+    `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
+    PRIMARY KEY (`option_id`),
+    KEY `plan_id` (`plan_id`),
+    KEY `underlying_security_id` (`underlying_security_id`),
+    KEY `expiry_date` (`expiry_date`),
+    KEY `status` (`status`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- HBP (Home Buyers' Plan) / LLP (Lifelong Learning Plan) tracking - RRSP
+-- withdrawals used for home purchase or education, with repayment schedule.
+CREATE TABLE IF NOT EXISTS `0_ksf_investment_hbp_llp` (
+    `hl_id` int(11) NOT NULL AUTO_INCREMENT,
+    `plan_id` int(11) NOT NULL DEFAULT '0',
+    `owner_id` int(11) NOT NULL DEFAULT '0',
+    `program_type` varchar(10) NOT NULL DEFAULT '',
+    `withdrawal_date` date NOT NULL DEFAULT '0000-00-00',
+    `withdrawal_amount` decimal(15,2) NOT NULL DEFAULT '0.00',
+    `total_eligible_amount` decimal(15,2) NOT NULL DEFAULT '0.00',
+    `repayment_start_year` int(11) NOT NULL DEFAULT '0',
+    `repayment_period_years` int(11) NOT NULL DEFAULT '0',
+    `annual_repayment_amount` decimal(10,2) NOT NULL DEFAULT '0.00',
+    `amount_repaid_to_date` decimal(15,2) NOT NULL DEFAULT '0.00',
+    `amount_outstanding` decimal(15,2) NOT NULL DEFAULT '0.00',
+    `next_repayment_due` date DEFAULT NULL,
+    `status` varchar(20) NOT NULL DEFAULT '',
+    `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+    `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
+    PRIMARY KEY (`hl_id`),
+    KEY `plan_id` (`plan_id`),
+    KEY `owner_id` (`owner_id`),
+    KEY `program_type` (`program_type`),
+    KEY `next_repayment_due` (`next_repayment_due`),
+    KEY `status` (`status`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Death events / estate processing - deemed disposition at death, spousal
+-- rollover, beneficiary payout processing.
+CREATE TABLE IF NOT EXISTS `0_ksf_investment_death_events` (
+    `event_id` int(11) NOT NULL AUTO_INCREMENT,
+    `plan_id` int(11) NOT NULL DEFAULT '0',
+    `owner_id` int(11) NOT NULL DEFAULT '0',
+    `date_of_death` date NOT NULL DEFAULT '0000-00-00',
+    `date_reported` date DEFAULT NULL,
+    `deemed_disposition_amount` decimal(15,2) NOT NULL DEFAULT '0.00',
+    `capital_gain_on_death` decimal(15,2) NOT NULL DEFAULT '0.00',
+    `spousal_rollover` tinyint(1) NOT NULL DEFAULT '0',
+    `spouse_crm_person_id` int(11) DEFAULT NULL,
+    `beneficiary_payout_amount` decimal(15,2) NOT NULL DEFAULT '0.00',
+    `estate_inclusion_amount` decimal(15,2) NOT NULL DEFAULT '0.00',
+    `taxes_withheld` decimal(15,2) NOT NULL DEFAULT '0.00',
+    `final_tax_return_filed` tinyint(1) NOT NULL DEFAULT '0',
+    `clearance_certificate_obtained` tinyint(1) NOT NULL DEFAULT '0',
+    `status` varchar(20) NOT NULL DEFAULT '',
+    `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+    `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
+    PRIMARY KEY (`event_id`),
+    KEY `plan_id` (`plan_id`),
+    KEY `owner_id` (`owner_id`),
+    KEY `date_of_death` (`date_of_death`),
+    KEY `status` (`status`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+

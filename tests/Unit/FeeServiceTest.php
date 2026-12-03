@@ -12,7 +12,7 @@ use ksfraser\FrontAccounting\Investments\DTO\FeeDTO;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @BABOK Related: UT-INV-026-001-001
+ * @BABOK Related: UT-INV-041-001-001
  * @covers \ksfraser\FrontAccounting\Investments\Service\FeeService
  */
 class FeeServiceTest extends TestCase

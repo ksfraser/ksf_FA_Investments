@@ -157,6 +157,56 @@ class hooks_ksf_FA_Investments extends hooks
                 'methods'     => ['generate'],
                 'dto'         => null,
             ],
+            'invest_acb' => [
+                'description' => 'Adjusted Cost Base tracking per security per plan',
+                'methods'     => ['search', 'create'],
+                'dto'         => 'ksfraser\\FrontAccounting\\Investments\\DTO\\ACBTransactionDTO',
+            ],
+            'invest_gi' => [
+                'description' => 'GICs / T-Bills / Guaranteed Investment Accounts',
+                'methods'     => ['search', 'create', 'delete'],
+                'dto'         => 'ksfraser\\FrontAccounting\\Investments\\DTO\\GuaranteedInvestmentDTO',
+            ],
+            'invest_bonds' => [
+                'description' => 'Bond tracking with YTM and duration',
+                'methods'     => ['search', 'create', 'delete'],
+                'dto'         => 'ksfraser\\FrontAccounting\\Investments\\DTO\\BondDTO',
+            ],
+            'invest_real_estate' => [
+                'description' => 'Personal real estate tracking',
+                'methods'     => ['search', 'create', 'delete'],
+                'dto'         => 'ksfraser\\FrontAccounting\\Investments\\DTO\\RealEstateDTO',
+            ],
+            'invest_precious_metals' => [
+                'description' => 'Precious metals tracking with spot pricing',
+                'methods'     => ['search', 'create', 'delete'],
+                'dto'         => 'ksfraser\\FrontAccounting\\Investments\\DTO\\PreciousMetalDTO',
+            ],
+            'invest_seg_funds' => [
+                'description' => 'Segregated funds with insurance guarantees',
+                'methods'     => ['search', 'create', 'delete'],
+                'dto'         => 'ksfraser\\FrontAccounting\\Investments\\DTO\\SegregatedFundDTO',
+            ],
+            'invest_annuities' => [
+                'description' => 'Annuity tracking with payout schedule',
+                'methods'     => ['search', 'create', 'delete'],
+                'dto'         => 'ksfraser\\FrontAccounting\\Investments\\DTO\\AnnuityDTO',
+            ],
+            'invest_options' => [
+                'description' => 'Options tracking with intrinsic value',
+                'methods'     => ['search', 'create', 'delete'],
+                'dto'         => 'ksfraser\\FrontAccounting\\Investments\\DTO\\OptionDTO',
+            ],
+            'invest_hbp_llp' => [
+                'description' => 'HBP/LLP tracking with repayment schedule',
+                'methods'     => ['search', 'create', 'delete'],
+                'dto'         => 'ksfraser\\FrontAccounting\\Investments\\DTO\\HBPLLPTransactionDTO',
+            ],
+            'invest_death_events' => [
+                'description' => 'Death events / estate processing',
+                'methods'     => ['search', 'create', 'delete'],
+                'dto'         => 'ksfraser\\FrontAccounting\\Investments\\DTO\\DeathEventDTO',
+            ],
         ];
         $data['capabilities'] = $capabilities;
         $data['_module'] = $this->module_name;
@@ -242,6 +292,26 @@ class hooks_ksf_FA_Investments extends hooks
                 return $this->handleInvTransRequest($opts['invtrans_action'] ?? $data['invtrans_action'] ?? 'search', $data, $opts);
             case 'integrity':
                 return $this->handleIntegrityRequest($opts['integrity_action'] ?? $data['integrity_action'] ?? 'validate', $data, $opts);
+            case 'acb':
+                return $this->handleACBRequest($opts['acb_action'] ?? $data['acb_action'] ?? 'search', $data, $opts);
+            case 'gi':
+                return $this->handleGIRequest($opts['gi_action'] ?? $data['gi_action'] ?? 'search', $data, $opts);
+            case 'bonds':
+                return $this->handleBondRequest($opts['bond_action'] ?? $data['bond_action'] ?? 'search', $data, $opts);
+            case 'real_estate':
+                return $this->handleRealEstateRequest($opts['re_action'] ?? $data['re_action'] ?? 'search', $data, $opts);
+            case 'precious_metals':
+                return $this->handlePreciousMetalsRequest($opts['pm_action'] ?? $data['pm_action'] ?? 'search', $data, $opts);
+            case 'seg_funds':
+                return $this->handleSegFundRequest($opts['sf_action'] ?? $data['sf_action'] ?? 'search', $data, $opts);
+            case 'annuities':
+                return $this->handleAnnuityRequest($opts['annuity_action'] ?? $data['annuity_action'] ?? 'search', $data, $opts);
+            case 'options':
+                return $this->handleOptionRequest($opts['option_action'] ?? $data['option_action'] ?? 'search', $data, $opts);
+            case 'hbp_llp':
+                return $this->handleHBPLLPRequest($opts['hl_action'] ?? $data['hl_action'] ?? 'search', $data, $opts);
+            case 'death_events':
+                return $this->handleDeathEventRequest($opts['event_action'] ?? $data['event_action'] ?? 'search', $data, $opts);
             case 'owner':
                 return $this->handleOwnerRequest($opts['owner_action'] ?? $data['owner_action'] ?? 'search', $data, $opts);
             case 'wealth':
@@ -911,6 +981,86 @@ class hooks_ksf_FA_Investments extends hooks
     }
 
     /**
+     * @return \ksfraser\FrontAccounting\Investments\Service\ACBService
+     * @since 1.0.0
+     * @BABook Related: FR-INV-030
+     */
+    private function getACBService()
+    {
+        return new \ksfraser\FrontAccounting\Investments\Service\ACBService();
+    }
+
+    /**
+     * @return \ksfraser\FrontAccounting\Investments\Service\FixedIncomeService
+     * @since 1.0.0
+     * @BABook Related: FR-INV-031
+     */
+    private function getFixedIncomeService()
+    {
+        return new \ksfraser\FrontAccounting\Investments\Service\FixedIncomeService();
+    }
+
+    /**
+     * @return \ksfraser\FrontAccounting\Investments\Service\RealEstateService
+     * @since 1.0.0
+     * @BABook Related: FR-INV-032
+     */
+    private function getRealEstateService()
+    {
+        return new \ksfraser\FrontAccounting\Investments\Service\RealEstateService();
+    }
+
+    /**
+     * @return \ksfraser\FrontAccounting\Investments\Service\PreciousMetalsService
+     * @since 1.0.0
+     * @BABook Related: FR-INV-032
+     */
+    private function getPreciousMetalsService()
+    {
+        return new \ksfraser\FrontAccounting\Investments\Service\PreciousMetalsService();
+    }
+
+    /**
+     * @return \ksfraser\FrontAccounting\Investments\Service\SegregatedFundService
+     * @since 1.0.0
+     * @BABook Related: FR-INV-033
+     */
+    private function getSegregatedFundService()
+    {
+        return new \ksfraser\FrontAccounting\Investments\Service\SegregatedFundService();
+    }
+
+    /**
+     * @return \ksfraser\FrontAccounting\Investments\Service\AnnuityService
+     * @since 1.0.0
+     * @BABook Related: FR-INV-033
+     */
+    private function getAnnuityService()
+    {
+        return new \ksfraser\FrontAccounting\Investments\Service\AnnuityService();
+    }
+
+    /**
+     * @return \ksfraser\FrontAccounting\Investments\Service\OptionService
+     * @since 1.0.0
+     * @BABook Related: FR-INV-034
+     */
+    private function getOptionService()
+    {
+        return new \ksfraser\FrontAccounting\Investments\Service\OptionService();
+    }
+
+    /**
+     * @return \ksfraser\FrontAccounting\Investments\Service\CanadianTaxService
+     * @since 1.0.0
+     * @BABook Related: FR-INV-035, FR-INV-036
+     */
+    private function getCanadianTaxService()
+    {
+        return new \ksfraser\FrontAccounting\Investments\Service\CanadianTaxService();
+    }
+
+    /**
      * Ensure composer autoloader is available at runtime.
      *
      * @return void
@@ -986,7 +1136,243 @@ class hooks_ksf_FA_Investments extends hooks
     }
 
     /**
-     * @BABOK Related: NFR-INV-004 security areas
+     * @BABOK Related: FR-INV-030 ACB dispatch
+     */
+    private function handleACBRequest(string $action, &$data, $opts): ?array
+    {
+        $service = $this->getACBService();
+        switch ($action) {
+            case 'search':
+                $result = $service->getACBState(
+                    (int) ($opts['plan_id'] ?? $data['plan_id'] ?? 0),
+                    (int) ($opts['security_id'] ?? $data['security_id'] ?? 0)
+                );
+                $data['result'] = $result;
+                return $result;
+            case 'create':
+                $dto = $opts['dto'] ?? $data['dto'] ?? null;
+                $result = $service->recordTransaction($dto);
+                $data['result'] = $result;
+                return $result;
+            default:
+                $data['error'] = 'Unknown ACB action: ' . $action;
+                return null;
+        }
+    }
+
+    /**
+     * @BABOK Related: FR-INV-031 GIC dispatch
+     */
+    private function handleGIRequest(string $action, &$data, $opts): ?array
+    {
+        $service = $this->getFixedIncomeService();
+        switch ($action) {
+            case 'search':
+                $planId = (int) ($opts['plan_id'] ?? $data['plan_id'] ?? 0);
+                $asOfDate = $opts['as_of_date'] ?? $data['as_of_date'] ?? date('Y-m-d');
+                $data['result'] = $service->getGIAccruals($planId, $asOfDate);
+                return $result;
+            case 'create':
+                $dto = $opts['dto'] ?? $data['dto'] ?? null;
+                $dao = new \ksfraser\FrontAccounting\Investments\DAO\GuaranteedInvestmentDAO();
+                $result = $dao->create($dto);
+                $data['result'] = ['success' => true, 'gi_id' => $result];
+                return $result;
+            default:
+                $data['error'] = 'Unknown GI action: ' . $action;
+                return null;
+        }
+    }
+
+    /**
+     * @BABOK Related: FR-INV-031 Bond dispatch
+     */
+    private function handleBondRequest(string $action, &$data, $opts): ?array
+    {
+        $service = $this->getFixedIncomeService();
+        switch ($action) {
+            case 'search':
+                $planId = (int) ($opts['plan_id'] ?? $data['plan_id'] ?? 0);
+                $data['result'] = $service->getBondYields($planId);
+                return $result;
+            case 'create':
+                $dto = $opts['dto'] ?? $data['dto'] ?? null;
+                $dao = new \ksfraser\FrontAccounting\Investments\DAO\BondDAO();
+                $result = $dao->create($dto);
+                $data['result'] = ['success' => true, 'bond_id' => $result];
+                return $result;
+            default:
+                $data['error'] = 'Unknown bond action: ' . $action;
+                return null;
+        }
+    }
+
+    /**
+     * @BABOK Related: FR-INV-032 Real estate dispatch
+     */
+    private function handleRealEstateRequest(string $action, &$data, $opts): ?array
+    {
+        $service = $this->getRealEstateService();
+        switch ($action) {
+            case 'search':
+                $ownerId = (int) ($opts['owner_id'] ?? $data['owner_id'] ?? 0);
+                $data['result'] = $service->getOwnerProperties($ownerId);
+                return $result;
+            case 'create':
+                $dto = $opts['dto'] ?? $data['dto'] ?? null;
+                $dao = new \ksfraser\FrontAccounting\Investments\DAO\RealEstateDAO();
+                $result = $dao->create($dto);
+                $data['result'] = ['success' => true, 're_id' => $result];
+                return $result;
+            default:
+                $data['error'] = 'Unknown real estate action: ' . $action;
+                return null;
+        }
+    }
+
+    /**
+     * @BABOK Related: FR-INV-032 Precious metals dispatch
+     */
+    private function handlePreciousMetalsRequest(string $action, &$data, $opts): ?array
+    {
+        $service = $this->getPreciousMetalsService();
+        switch ($action) {
+            case 'search':
+                $planId = (int) ($opts['plan_id'] ?? $data['plan_id'] ?? 0);
+                $data['result'] = $service->getPlanMetals($planId);
+                return $result;
+            case 'create':
+                $dto = $opts['dto'] ?? $data['dto'] ?? null;
+                $dao = new \ksfraser\FrontAccounting\Investments\DAO\PreciousMetalDAO();
+                $result = $dao->create($dto);
+                $data['result'] = ['success' => true, 'pm_id' => $result];
+                return $result;
+            default:
+                $data['error'] = 'Unknown precious metals action: ' . $action;
+                return null;
+        }
+    }
+
+    /**
+     * @BABOK Related: FR-INV-033 Seg fund dispatch
+     */
+    private function handleSegFundRequest(string $action, &$data, $opts): ?array
+    {
+        $service = $this->getSegregatedFundService();
+        switch ($action) {
+            case 'search':
+                $planId = (int) ($opts['plan_id'] ?? $data['plan_id'] ?? 0);
+                $data['result'] = $service->getPlanFunds($planId);
+                return $result;
+            case 'create':
+                $dto = $opts['dto'] ?? $data['dto'] ?? null;
+                $dao = new \ksfraser\FrontAccounting\Investments\DAO\SegregatedFundDAO();
+                $result = $dao->create($dto);
+                $data['result'] = ['success' => true, 'sf_id' => $result];
+                return $result;
+            default:
+                $data['error'] = 'Unknown seg fund action: ' . $action;
+                return null;
+        }
+    }
+
+    /**
+     * @BABOK Related: FR-INV-033 Annuity dispatch
+     */
+    private function handleAnnuityRequest(string $action, &$data, $opts): ?array
+    {
+        $service = $this->getAnnuityService();
+        switch ($action) {
+            case 'search':
+                $planId = (int) ($opts['plan_id'] ?? $data['plan_id'] ?? 0);
+                $data['result'] = $service->getPlanAnnuities($planId);
+                return $result;
+            case 'create':
+                $dto = $opts['dto'] ?? $data['dto'] ?? null;
+                $dao = new \ksfraser\FrontAccounting\Investments\DAO\AnnuityDAO();
+                $result = $dao->create($dto);
+                $data['result'] = ['success' => true, 'annuity_id' => $result];
+                return $result;
+            default:
+                $data['error'] = 'Unknown annuity action: ' . $action;
+                return null;
+        }
+    }
+
+    /**
+     * @BABOK Related: FR-INV-034 Option dispatch
+     */
+    private function handleOptionRequest(string $action, &$data, $opts): ?array
+    {
+        $service = $this->getOptionService();
+        switch ($action) {
+            case 'search':
+                $planId = (int) ($opts['plan_id'] ?? $data['plan_id'] ?? 0);
+                $data['result'] = $service->getPlanOptions($planId);
+                return $result;
+            case 'create':
+                $dto = $opts['dto'] ?? $data['dto'] ?? null;
+                $dao = new \ksfraser\FrontAccounting\Investments\DAO\OptionDAO();
+                $result = $dao->create($dto);
+                $data['result'] = ['success' => true, 'option_id' => $result];
+                return $result;
+            default:
+                $data['error'] = 'Unknown option action: ' . $action;
+                return null;
+        }
+    }
+
+    /**
+     * @BABOK Related: FR-INV-035 HBP/LLP dispatch
+     */
+    private function handleHBPLLPRequest(string $action, &$data, $opts): ?array
+    {
+        $service = $this->getCanadianTaxService();
+        switch ($action) {
+            case 'search':
+                $ownerId = (int) ($opts['owner_id'] ?? $data['owner_id'] ?? 0);
+                $data['result'] = $service->getHLLPStatus($ownerId);
+                return $result;
+            case 'create':
+                $dto = $opts['dto'] ?? $data['dto'] ?? null;
+                $result = $service->recordWithdrawal($dto);
+                $data['result'] = $result;
+                return $result;
+            default:
+                $data['error'] = 'Unknown HBP/LLP action: ' . $action;
+                return null;
+        }
+    }
+
+    /**
+     * @BABOK Related: FR-INV-036 Death event dispatch
+     */
+    private function handleDeathEventRequest(string $action, &$data, $opts): ?array
+    {
+        $service = $this->getCanadianTaxService();
+        switch ($action) {
+            case 'search':
+                $ownerId = (int) ($opts['owner_id'] ?? $data['owner_id'] ?? 0);
+                $data['result'] = $service->getDeathEvents($ownerId);
+                return $result;
+            case 'create':
+                $dto = $opts['dto'] ?? $data['dto'] ?? null;
+                $result = $service->recordDeath($dto);
+                $data['result'] = $result;
+                return $result;
+            default:
+                $data['error'] = 'Unknown death event action: ' . $action;
+                return null;
+        }
+    }
+
+    /**
+     * @return \ksfraser\FrontAccounting\Investments\Service\ACBService
+     * @since 1.0.0
+     * @BABook Related: FR-INV-030
+     */
+    /**
+     * Ensure composer autoloader is available at runtime.
      */
     function install_access()
     {

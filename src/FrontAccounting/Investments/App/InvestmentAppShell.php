@@ -21,6 +21,16 @@ use ksfraser\FrontAccounting\Investments\Controller\TaxTabController;
 use ksfraser\FrontAccounting\Investments\Controller\TransferTabController;
 use ksfraser\FrontAccounting\Investments\Controller\WealthTabController;
 use ksfraser\FrontAccounting\Investments\Controller\SetupTabController;
+use ksfraser\FrontAccounting\Investments\Controller\ACBTabController;
+use ksfraser\FrontAccounting\Investments\Controller\FixedIncomeTabController;
+use ksfraser\FrontAccounting\Investments\Controller\BondTabController;
+use ksfraser\FrontAccounting\Investments\Controller\RealEstateTabController;
+use ksfraser\FrontAccounting\Investments\Controller\PreciousMetalsTabController;
+use ksfraser\FrontAccounting\Investments\Controller\SegregatedFundTabController;
+use ksfraser\FrontAccounting\Investments\Controller\AnnuityTabController;
+use ksfraser\FrontAccounting\Investments\Controller\OptionsTabController;
+use ksfraser\FrontAccounting\Investments\Controller\HBPLLPTabController;
+use ksfraser\FrontAccounting\Investments\Controller\DeathEventTabController;
 
 /**
  * InvestmentAppShell — application shell SRP for the Investments module.
@@ -60,7 +70,17 @@ class InvestmentAppShell extends AbstractAppShell
             ['key' => 'fees',         'label' => '&Fees',          'controller' => FeesTabController::class,         'security' => 'SA_ksf_FA_InvestmentsVIEW'],
             ['key' => 'rules',        'label' => '&Rules',         'controller' => RulesTabController::class,        'security' => 'SA_ksf_FA_InvestmentsVIEW'],
             ['key' => 'taxslip',      'label' => '&Tax Slips',     'controller' => TaxSlipTabController::class,      'security' => 'SA_ksf_FA_InvestmentsVIEW'],
-            ['key' => 'setup',        'label' => '&Setup',         'controller' => SetupTabController::class,        'security' => 'SA_ksf_FA_InvestmentsMANAGE'],
+            ['key' => 'acb',            'label' => '&ACB',           'controller' => ACBTabController::class,           'security' => 'SA_ksf_FA_InvestmentsVIEW'],
+            ['key' => 'fixed_income',   'label' => '&Fixed Income',  'controller' => FixedIncomeTabController::class,   'security' => 'SA_ksf_FA_InvestmentsVIEW'],
+            ['key' => 'bonds',          'label' => '&Bonds',         'controller' => BondTabController::class,          'security' => 'SA_ksf_FA_InvestmentsVIEW'],
+            ['key' => 'real_estate',    'label' => '&Real Estate',   'controller' => RealEstateTabController::class,    'security' => 'SA_ksf_FA_InvestmentsVIEW'],
+            ['key' => 'precious_metals','label' => '&Precious Metals','controller' => PreciousMetalsTabController::class,'security' => 'SA_ksf_FA_InvestmentsVIEW'],
+            ['key' => 'seg_funds',      'label' => '&Seg Funds',     'controller' => SegregatedFundTabController::class,'security' => 'SA_ksf_FA_InvestmentsVIEW'],
+            ['key' => 'annuities',      'label' => '&Annuities',     'controller' => AnnuityTabController::class,       'security' => 'SA_ksf_FA_InvestmentsVIEW'],
+            ['key' => 'options',        'label' => '&Options',       'controller' => OptionsTabController::class,       'security' => 'SA_ksf_FA_InvestmentsVIEW'],
+            ['key' => 'hbp_llp',        'label' => '&HBP/LLP',       'controller' => HBPLLPTabController::class,        'security' => 'SA_ksf_FA_InvestmentsVIEW'],
+            ['key' => 'death_events',   'label' => '&Death Events',  'controller' => DeathEventTabController::class,      'security' => 'SA_ksf_FA_InvestmentsVIEW'],
+            ['key' => 'setup',          'label' => '&Setup',         'controller' => SetupTabController::class,         'security' => 'SA_ksf_FA_InvestmentsMANAGE'],
         ];
 
         $priority = 0;

@@ -12,7 +12,7 @@ use ksfraser\FrontAccounting\Investments\DTO\IncomeDistributionDTO;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @BABOK Related: UT-INV-025-001-001
+ * @BABOK Related: UT-INV-040-001-001
  * @covers \ksfraser\FrontAccounting\Investments\Service\IncomeDistributionService
  */
 class IncomeDistributionServiceTest extends TestCase

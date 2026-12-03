@@ -9,7 +9,7 @@ use ksfraser\FrontAccounting\Investments\DTO\OwnerDTO;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @BABOK Related: UT-INV-024-001-001
+ * @BABOK Related: UT-INV-044-001-001
  * @covers \ksfraser\FrontAccounting\Investments\Service\OwnerService
  */
 class OwnerServiceTest extends TestCase
@@ -37,8 +37,7 @@ class OwnerServiceTest extends TestCase
         $service = new OwnerService($dao);
 
         $dto = new OwnerDTO([
-            'owner_id' => 3,
-            'owner_name' => 'Alice Smith',
+            'owner_id' => 3, 'owner_name' => 'Alice Smith',
             'household_id' => 'HH-001',
         ]);
         $result = $service->update($dto);

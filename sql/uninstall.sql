@@ -57,3 +57,33 @@
 -- Remove CRM contact link columns (re-add only when re-installing cleanly)
 -- ALTER TABLE `0_ksf_investment_plans` DROP COLUMN `crm_person_id`, DROP COLUMN `owner_id`;
 -- ALTER TABLE `0_ksf_investment_beneficiaries` DROP COLUMN `crm_person_id`, DROP COLUMN `contact_id`;
+
+-- 0_ksf_investment_acb_transactions
+-- DROP TABLE IF EXISTS `0_ksf_investment_acb_transactions`;
+
+-- 0_ksf_investment_guaranteed_investments
+-- DROP TABLE IF EXISTS `0_ksf_investment_guaranteed_investments`;
+
+-- 0_ksf_investment_bonds
+-- DROP TABLE IF EXISTS `0_ksf_investment_bonds`;
+
+-- 0_ksf_investment_real_estate
+-- DROP TABLE IF EXISTS `0_ksf_investment_real_estate`;
+
+-- 0_ksf_investment_precious_metals
+-- DROP TABLE IF EXISTS `0_ksf_investment_precious_metals`;
+
+-- 0_ksf_investment_segregated_funds
+-- DROP TABLE IF EXISTS `0_ksf_investment_segregated_funds`;
+
+-- 0_ksf_investment_annuities
+-- DROP TABLE IF EXISTS `0_ksf_investment_annuities`;
+
+-- 0_ksf_investment_options
+-- DROP TABLE IF EXISTS `0_ksf_investment_options`;
+
+-- 0_ksf_investment_hbp_llp
+-- DROP TABLE IF EXISTS `0_ksf_investment_hbp_llp`;
+
+-- 0_ksf_investment_death_events
+-- DROP TABLE IF EXISTS `0_ksf_investment_death_events`;

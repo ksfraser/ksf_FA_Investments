@@ -12,7 +12,7 @@ use Ksfraser\Investment\Engine\PlanTypeEngine;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @BABOK Related: UT-INV-028-001-001
+ * @BABOK Related: UT-INV-037-001-001, UT-INV-038-001-001
  * @covers \ksfraser\FrontAccounting\Investments\Service\TaxSlipService
  */
 class TaxSlipServiceTest extends TestCase
