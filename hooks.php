@@ -1440,11 +1440,11 @@ class hooks_ksf_FA_Investments extends hooks
      */
     function install_options($app)
     {
-        if (method_exists($this, 'add_module_app')) {
-            $this->add_module_app('invest_plans', _('Investment Plans'), 'modules/ksf_FA_Investments/index.php?view=plans', SA_ksf_FA_InvestmentsVIEW);
-            $this->add_module_app('invest_securities', _('Securities'), 'modules/ksf_FA_Investments/index.php?view=securities', SA_ksf_FA_InvestmentsVIEW);
-            $this->add_module_app('invest_tax', _('Tax'), 'modules/ksf_FA_Investments/index.php?view=tax', SA_ksf_FA_InvestmentsVIEW);
-            $this->add_module_app('invest_setup', _('Setup'), 'modules/ksf_FA_Investments/index.php?view=setup', SA_ksf_FA_InvestmentsMANAGE);
+        if (true) {
+            $app->add_rapp_function(0, 'invest_plans', _('Investment Plans'), 'modules/ksf_FA_Investments/index.php?view=plans', SA_ksf_FA_InvestmentsVIEW);
+            $app->add_rapp_function(0, 'invest_securities', _('Securities'), 'modules/ksf_FA_Investments/index.php?view=securities', SA_ksf_FA_InvestmentsVIEW);
+            $app->add_rapp_function(0, 'invest_tax', _('Tax'), 'modules/ksf_FA_Investments/index.php?view=tax', SA_ksf_FA_InvestmentsVIEW);
+            $app->add_rapp_function(0, 'invest_setup', _('Setup'), 'modules/ksf_FA_Investments/index.php?view=setup', SA_ksf_FA_InvestmentsMANAGE);
         }
     }
 
