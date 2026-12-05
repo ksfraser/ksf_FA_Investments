@@ -25,7 +25,7 @@ define('KSF_FA_INVESTMENTS_VERSION', '2.4.3-1');
 define('KSF_FA_INVESTMENTS_CAPABILITIES', 'invest_plans,invest_securities,invest_holdings,invest_contributions,invest_withdrawals,invest_tax,invest_beneficiaries,invest_purchase,invest_sale,invest_transfer,invest_prices,invest_inv_trans,invest_integrity');
 
 require_once __DIR__ . '/ComposerDependencies.php';
-\ksfraser\FrontAccounting\Investments\Utils\ComposerDependencies::ensure(__DIR__);
+\ksfraser\FrontAccounting\Common\Utils\ComposerDependencies::ensure(__DIR__);
 
 $autoload = __DIR__ . '/vendor/autoload.php';
 if (file_exists($autoload)) {
