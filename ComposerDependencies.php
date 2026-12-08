@@ -3,18 +3,18 @@
 declare(strict_types=1);
 
 /**
- * Composer bootstrap guard — per-module copy for ksf_FA_Investments.
+ * Composer bootstrap guard — per-module copy for ksf_FA_Amortization.
  *
- * Call it at the VERY TOP of hooks.php, before any other requires:
+ * Renamed to namespace ksfraser\FrontAccounting\Amortization\Utils so it can
+ * never collide with sibling module copies.
+ *
+ * Call at the VERY TOP of hooks.php:
  *
  *     require_once __DIR__ . '/ComposerDependencies.php';
- *     \ksfraser\FrontAccounting\Investments\Utils\ComposerDependencies::ensure(__DIR__);
- *
- * @since 1.0.0
- * @BABOK Related: NFR-INV-003 composer dependencies
+ *     \Ksfraser\FrontAccounting\Investments\Utils\ComposerDependencies::ensure(__DIR__);
  */
 
-namespace ksfraser\FrontAccounting\Investments\Utils;
+namespace Ksfraser\FrontAccounting\Investments\Utils;
 
 $ksfModuleComposerDepsNamespace = __NAMESPACE__;
 $ksfModuleComposerDepsClass = 'ComposerDependencies';
