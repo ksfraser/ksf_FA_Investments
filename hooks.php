@@ -114,7 +114,7 @@ class hooks_ksf_FA_Investments extends hooks
         $data['capabilities'] = array(
             'investment_create' => array('description' => 'Create investments', 'methods' => ['CREATE_INVESTMENT', 'INVESTMENT_CREATED']),
             'investment_search' => array('description' => 'Search investments', 'methods' => ['SEARCH_INVESTMENT', 'INVESTMENT_FOUND']),
-        ];
+        );
         $data['_module'] = $this->module_name;
         return $data['capabilities'];
     }
