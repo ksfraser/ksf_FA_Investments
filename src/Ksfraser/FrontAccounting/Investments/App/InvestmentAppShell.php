@@ -7,14 +7,6 @@ use ksfraser\FrontAccounting\Common\App\AbstractAppShell;
 use ksfraser\FrontAccounting\Common\App\TabRegistration;
 use Ksfraser\FrontAccounting\Investments\Controller\InvestmentTabController;
 
-/**
- * InvestmentAppShell — registers the investment CRUD tab.
- *
- * @package ksf_FA_Investments
- * @since   1.0.0
- *
- * @BABOK Related: FR-INV-001 (app shell)
- */
 class InvestmentAppShell extends AbstractAppShell
 {
     public function __construct(string $defaultView = 'loans')

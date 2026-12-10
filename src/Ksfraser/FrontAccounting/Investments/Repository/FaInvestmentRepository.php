@@ -10,7 +10,7 @@ use Ksfraser\Investments\Dto\ScheduleEntryDto;
 use Ksfraser\Investments\Repository\InvestmentRepositoryInterface;
 
 /**
- * FA-native implementation of InvestmentRepositoryInterface.
+ * FA-native implementation of LoanRepositoryInterface.
  *
  * Uses FrontAccounting's procedural db_* API against tables prefixed with
  * TB_PREF.
@@ -19,8 +19,7 @@ use Ksfraser\Investments\Repository\InvestmentRepositoryInterface;
  */
 class FaInvestmentRepository implements InvestmentRepositoryInterface
 {
-    /** @var string company table prefix */
-    private $prefix;
+    private string $prefix;
 
     public function __construct(string $prefix = '')
     {
@@ -64,7 +63,7 @@ class FaInvestmentRepository implements InvestmentRepositoryInterface
                 " . db_escape($investment->subAccountCash) . ",
                 NOW()
             )";
-        if (!db_query($sql, 'Could not insert amortization loan')) {
+        if (!db_query($sql, 'Could not insert investment')) {
             return 0;
         }
         return (int)db_insert_id($db, $this->table('ksf_investment_loans'));
@@ -75,7 +74,7 @@ class FaInvestmentRepository implements InvestmentRepositoryInterface
         global $db;
         $sql = "SELECT * FROM " . $this->table('ksf_investment_loans')
             . " WHERE id = " . (int)$id;
-        $res = db_query($sql, 'Could not fetch amortization loan');
+        $res = db_query($sql, 'Could not fetch investment');
         $row = db_fetch_assoc($res);
         if (!$row) {
             throw new \Ksfraser\Investments\Exception\InvestmentNotFoundException($id);
@@ -91,7 +90,7 @@ class FaInvestmentRepository implements InvestmentRepositoryInterface
         }
         $sql = "UPDATE " . $this->table('ksf_investment_loans') . " SET
             borrower_name   = " . db_escape($investment->investorName) . ",
-            borrower_type   = " . db_escape($investment->investorType) . ",
+            borrower_type   = " . db_escape($investment->borrowerType) . ",
             registered_account_type = " . db_escape($investment->registeredAccountType) . ",
             person_code           = " . db_escape($investment->personCode) . ",
             start_date      = '" . db_escape($investment->startDate) . "',
@@ -118,7 +117,7 @@ class FaInvestmentRepository implements InvestmentRepositoryInterface
     {
         global $db;
         db_query("DELETE FROM " . $this->table('ksf_investment_loans') .
-            " WHERE id = " . (int)$id, 'Could not delete investment loan');
+            " WHERE id = " . (int)$id, 'Could not delete investment');
     }
 
     public function findAll(array $filters = []): array
@@ -162,7 +161,7 @@ class FaInvestmentRepository implements InvestmentRepositoryInterface
                     " . (float)$entry->paymentAmount . ",
                     " . (float)$entry->principalPayment . ",
                     " . (float)$entry->interestPayment . ",
-                    " . (float)$entry->endingBalance . "
+                    " . (float)$row->endingBalance . "
                 )";
             db_query($sql, 'Could not insert investment schedule row');
         }
@@ -229,6 +228,24 @@ class FaInvestmentRepository implements InvestmentRepositoryInterface
         return $out;
     }
 
+    public function insertInvestmentRate(int $investmentId, InvestmentRateDto $rate): int
+    {
+        global $db;
+        $sql = "INSERT INTO " . $this->table('ksf_investment_loan_rates') . "
+            (investment_id, effective_date, interest_rate, rate_type, notes)
+            VALUES (
+                " . (int)$investmentId . ",
+                '" . db_escape($rate->effectiveDate) . "',
+                " . (float)$rate->interestRate . ",
+                " . db_escape($rate->rateType) . ",
+                " . db_escape($rate->notes) . "
+            )";
+        if (!db_query($sql, 'Could not insert investment rate')) {
+            return 0;
+        }
+        return (int)db_insert_id($db, $this->table('ksf_investment_loan_rates'));
+    }
+
     public function replaceScheduleAfter(int $investmentId, string $fromDate, array $newRows): void
     {
         global $db;
@@ -251,7 +268,7 @@ class FaInvestmentRepository implements InvestmentRepositoryInterface
                     " . (float)$row->interestPayment . ",
                     " . (float)$row->endingBalance . "
                 )";
-            db_query($sql, 'Could not insert investment schedule row');
+            db_query($sql, 'Could not insert recalculated schedule row');
         }
     }
 

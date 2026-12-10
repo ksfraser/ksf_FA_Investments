@@ -4,9 +4,14 @@ declare(strict_types=1);
 namespace Ksfraser\FrontAccounting\Investments\Service;
 
 use Ksfraser\Investments\Dto\InvestmentDto;
+use Ksfraser\Investments\Dto\InvestmentRateDto;
 use Ksfraser\Investments\Dto\RecurrentJournalTemplateDto;
 use Ksfraser\Investments\Dto\ScheduleEntryDto;
-use Ksfraser\Investments\Repository\InvestmentRepositoryInterface;
+use Ksfraser\Investments\Service\AmortizationService;
+use Ksfraser\Investments\Service\GlPosterInterface;
+use Ksfraser\Investments\Service\JournalPosterInterface;
+use Ksfraser\Investments\Service\RecurrentJournalService;
+use Ksfraser\FrontAccounting\Investments\Repository\FaInvestmentRepository;
 
 /**
  * InvestmentManager — FA-side service that wires the standalone
@@ -15,30 +20,29 @@ use Ksfraser\Investments\Repository\InvestmentRepositoryInterface;
  * @package ksf_FA_Investments
  * @since   1.0.0
  *
- * @BABOK Related: FR-INV-001 (loan register)
+ * @BABOK Related: FR-INV-001 (investment register)
  * @BABOK Related: FR-AM-002 (schedule calculation)
  * @BABOK Related: FR-AM-003 (GL journal entries)
+ * @BABOK Related: FR-AM-004 (void and re-post on schedule change)
+ * @BABOK Related: FR-AM-005 (investment events: extra / skip / lump sum)
+ * @BABOK Related: FR-AM-009 (calculated sub-account GL codes)
  */
 class InvestmentManager
 {
-    /** @var \Ksfraser\Investments\Service\InvestmentService */
+    /** @var InvestmentService */
     private $service;
     /** @var RecurrentJournalService */
     private $journalService;
     /** @var GlPoster */
     private $glPoster;
 
-    /**
-     * @param string $tablePrefix company table prefix (TB_PREF)
-     * @param array  $glAccounts  { loan_liability, interest_expense, cash_bank }
-     */
     public function __construct(string $tablePrefix = '', array $glAccounts = array())
     {
-        $loanRepo = new \Ksfraser\FrontAccounting\Investments\Repository\FaInvestmentRepository($tablePrefix);
+        $loanRepo = new FaInvestmentRepository($tablePrefix);
         $calculator = new \Ksfraser\Investments\Calculator\ScheduleCalculator();
         $this->glPoster = new GlPoster($glAccounts);
         $this->journalService = new RecurrentJournalService($loanRepo, $this->glPoster);
-        $this->service = new \Ksfraser\Investments\Service\InvestmentService($loanRepo, $calculator, $this->glPoster, $this->journalService);
+        $this->service = new InvestmentService($loanRepo, $calculator, $this->glPoster, $this->journalService);
     }
 
     public function originateInvestment(array $input): int
