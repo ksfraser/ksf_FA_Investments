@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/ComposerDependencies.php';
-\ksfraser\FrontAccounting\Investments\Utils\ComposerDependencies::ensure(__DIR__);
+\ksfraser\FrontAccounting\Common\Utils\ComposerDependencies::ensure(__DIR__);
 
 $autoload_path = dirname(__FILE__) . '/vendor/autoload.php';
 if (file_exists($autoload_path)) {
@@ -33,28 +33,16 @@ class hooks_ksf_FA_Investments extends hooks
     var $module_name = 'ksf_FA_Investments';
     var $version     = '1.0.0';
 
-    /**
-     * Define security areas and sections.
-     *
-     * @return array [$security_areas, $security_sections]
-     */
     function install_access() {
-        $security_sections[SS_ksf_FA_Investments] = _("Investment Management");
+        $security_sections[SS_ksf_FA_Investments] = _('Investment Management');
 
-        $security_areas['SA_INVESTMENT_VIEW']   = array(SA_INVESTMENT_VIEW,   _("View Investments"));
-        $security_areas['SA_INVESTMENT_MANAGE'] = array(SA_INVESTMENT_MANAGE, _("Manage Investments"));
-        $security_areas['SA_INVESTMENT_ADMIN']  = array(SA_INVESTMENT_ADMIN,  _("Administer Investments"));
+        $security_areas['SA_INVESTMENT_VIEW']   = array(SA_INVESTMENT_VIEW,   _('View Investments'));
+        $security_areas['SA_INVESTMENT_MANAGE'] = array(SA_INVESTMENT_MANAGE, _('Manage Investments'));
+        $security_areas['SA_INVESTMENT_ADMIN']  = array(SA_INVESTMENT_ADMIN,  _('Administer Investments'));
 
         return array($security_areas, $security_sections);
     }
 
-    /**
-     * Activate extension — installs schema via update_databases().
-     *
-     * @param int    $company
-     * @param bool   $check_only
-     * @return bool
-     */
     function activate_extension($company, $check_only = true) {
         $this->ensure_composer_dependencies();
 
@@ -72,9 +60,6 @@ class hooks_ksf_FA_Investments extends hooks
         return true;
     }
 
-    /**
-     * Register the investment application tab under the GL menu.
-     */
     function install_options($app) {
         global $path_to_root;
         if ($app->id !== 'GL') {
@@ -82,15 +67,10 @@ class hooks_ksf_FA_Investments extends hooks
         }
         $base = $path_to_root . '/modules/' . $this->module_name . '/index.php';
         $app->add_rapp_function(
-            3, _("Investments"), $base . '?view=loans', SA_INVESTMENT_VIEW, MENU_GL
+            3, _('Investments'), $base . '?view=loans', SA_INVESTMENT_VIEW, MENU_GL
         );
     }
 
-    /**
-     * Advertise module capabilities for discovery protocol.
-     *
-     * @return array
-     */
     protected function _getAdvertisedValues(): array {
         return array(
             'investment.hooks_version' => '1.0',
@@ -139,11 +119,6 @@ class hooks_ksf_FA_Investments extends hooks
         $data['module'] = $this->module_name;
     }
 
-    /**
-     * Ensure composer dependencies (vendor/) exist.
-     *
-     * @return void
-     */
     private function ensure_composer_dependencies() {
         $module_dir = dirname(__FILE__);
         $autoload_path = $module_dir . '/vendor/autoload.php';
@@ -155,7 +130,7 @@ class hooks_ksf_FA_Investments extends hooks
             return;
         }
         chdir($module_dir);
-        $output = array();
+        $output = [];
         $return_code = 0;
         exec('composer install --no-interaction --prefer-dist 2>&1', $output, $return_code);
         if ($return_code !== 0) {
