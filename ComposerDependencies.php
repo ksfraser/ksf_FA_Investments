@@ -1,18 +1,5 @@
 <?php
-
 declare(strict_types=1);
-
-/**
- * Composer bootstrap guard — per-module copy for ksf_FA_Amortization.
- *
- * Renamed to namespace ksfraser\FrontAccounting\Amortization\Utils so it can
- * never collide with sibling module copies.
- *
- * Call at the VERY TOP of hooks.php:
- *
- *     require_once __DIR__ . '/ComposerDependencies.php';
- *     \Ksfraser\FrontAccounting\Investments\Utils\ComposerDependencies::ensure(__DIR__);
- */
 
 namespace Ksfraser\FrontAccounting\Investments\Utils;
 

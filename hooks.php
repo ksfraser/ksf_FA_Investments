@@ -73,27 +73,7 @@ class hooks_ksf_FA_Investments extends hooks
     }
 
     /**
-     * Deactivate extension — drops nothing by default (data preserved).
-     *
-     * @param int    $company
-     * @param bool   $check_only
-     * @return bool
-     */
-    function deactivate_extension($company, $check_only = true) {
-        if ($check_only) {
-            return parent::deactivate_extension($company, $check_only);
-        }
-        foreach (glob(__DIR__ . '/sql/*_uninstall.sql') as $file) {
-            global $db_connections;
-            $conn = $db_connections[($company == -1) ? 0 : $company];
-            db_import($file, $conn);
-        }
-        remove_security_section(SS_ksf_FA_Investments);
-        return parent::deactivate_extension($company, $check_only);
-    }
-
-    /**
-     * Register the amortization application tab under the GL menu.
+     * Register the investment application tab under the GL menu.
      */
     function install_options($app) {
         global $path_to_root;
@@ -132,7 +112,7 @@ class hooks_ksf_FA_Investments extends hooks
 
     public function getModuleCapabilities(&$data, $opts = null) {
         $data['capabilities'] = array(
-            'loan_create' => array('description' => 'Create investments', 'methods' => ['CREATE_INVESTMENT', 'INVESTMENT_CREATED']),
+            'investment_create' => array('description' => 'Create investments', 'methods' => ['CREATE_INVESTMENT', 'INVESTMENT_CREATED']),
             'investment_search' => array('description' => 'Search investments', 'methods' => ['SEARCH_INVESTMENT', 'INVESTMENT_FOUND']),
         ];
         $data['_module'] = $this->module_name;
