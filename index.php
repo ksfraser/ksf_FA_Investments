@@ -10,6 +10,17 @@ if (file_exists(__DIR__ . '/bootstrap.php')) {
     require_once __DIR__ . '/bootstrap.php';
 }
 
+// Ensure Composer autoloader is registered before instantiating app classes.
+// hooks.php (loaded via session.inc below) also calls ComposerDependencies::ensure(),
+// but index.php instantiates InvestmentFrontController/InvestmentAppShell
+// *before* session.inc is included, so the autoloader must be available here.
+require_once __DIR__ . '/ComposerDependencies.php';
+\ksfraser\FrontAccounting\Investments\Utils\ComposerDependencies::ensure(__DIR__);
+$autoload_path = __DIR__ . '/vendor/autoload.php';
+if (file_exists($autoload_path)) {
+    require_once $autoload_path;
+}
+
 $frontController = new InvestmentFrontController(
     new InvestmentAppShell(),
     'SA_INVESTMENT_VIEW',
