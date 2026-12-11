@@ -1,15 +1,11 @@
 <?php
 declare(strict_types=1);
 
-require_once __DIR__ . '/ComposerDependencies.php';
-\ksfraser\FrontAccounting\Common\Utils\ComposerDependencies::ensure(__DIR__);
-
-$autoload_path = dirname(__FILE__) . '/vendor/autoload.php';
-if (file_exists($autoload_path)) {
-    require_once $autoload_path;
-}
-
 define('SS_ksf_FA_Investments', 203 << 8);
+
+require_once __DIR__ . '/ComposerDependencies.php';
+\ksfraser\FrontAccounting\Investments\Utils\ComposerDependencies::ensure(__DIR__);
+
 if (!defined('SA_INVESTMENT_VIEW')) {
     define('SA_INVESTMENT_VIEW', SS_ksf_FA_Investments | 1);
     define('SA_INVESTMENT_MANAGE', SS_ksf_FA_Investments | 2);
@@ -44,8 +40,6 @@ class hooks_ksf_FA_Investments extends hooks
     }
 
     function activate_extension($company, $check_only = true) {
-        $this->ensure_composer_dependencies();
-
         if (!$check_only) {
             $updates = array(
                 '0_ksf_investment_loans.sql'        => array('ksf_investment_loans'),
@@ -117,24 +111,5 @@ class hooks_ksf_FA_Investments extends hooks
         }
         $data['supported'] = true;
         $data['module'] = $this->module_name;
-    }
-
-    private function ensure_composer_dependencies() {
-        $module_dir = dirname(__FILE__);
-        $autoload_path = $module_dir . '/vendor/autoload.php';
-        if (file_exists($autoload_path)) {
-            return;
-        }
-        $composer_path = $module_dir . '/composer.json';
-        if (!file_exists($composer_path)) {
-            return;
-        }
-        chdir($module_dir);
-        $output = [];
-        $return_code = 0;
-        exec('composer install --no-interaction --prefer-dist 2>&1', $output, $return_code);
-        if ($return_code !== 0) {
-            error_log('ksf_FA_Investments: composer install failed: ' . implode("\n", $output));
-        }
     }
 }

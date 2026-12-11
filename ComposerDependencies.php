@@ -1,7 +1,20 @@
 <?php
+
 declare(strict_types=1);
 
-namespace Ksfraser\FrontAccounting\Investments\Utils;
+/**
+ * Composer bootstrap guard — per-module copy for ksf_FA_Investments.
+ *
+ * Renamed to namespace ksfraser\FrontAccounting\Investments\Utils so it can
+ * never collide with sibling module copies.
+ *
+ * Call at the VERY TOP of hooks.php:
+ *
+ *     require_once __DIR__ . '/ComposerDependencies.php';
+ *     \ksfraser\FrontAccounting\Investments\Utils\ComposerDependencies::ensure(__DIR__);
+ */
+
+namespace ksfraser\FrontAccounting\Investments\Utils;
 
 $ksfModuleComposerDepsNamespace = __NAMESPACE__;
 $ksfModuleComposerDepsClass = 'ComposerDependencies';
@@ -25,6 +38,7 @@ if (!defined($ksfModuleComposerDepsSentinel) && !$ksfModuleComposerDepsWasDeclar
                 return false;
             }
 
+            $cwd = getcwd();
             chdir($moduleDir);
             $output = [];
             $returnCode = 0;
@@ -32,6 +46,7 @@ if (!defined($ksfModuleComposerDepsSentinel) && !$ksfModuleComposerDepsWasDeclar
             if ($returnCode !== 0) {
                 error_log('KSF Module: composer install failed: ' . implode("\n", $output));
             }
+            chdir($cwd);
 
             return file_exists($autoloadPath);
         }

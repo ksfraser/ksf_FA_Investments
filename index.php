@@ -1,8 +1,8 @@
 <?php
 declare(strict_types=1);
 
-use Ksfraser\FrontAccounting\Investments\App\InvestmentFrontController;
-use Ksfraser\FrontAccounting\Investments\App\InvestmentAppShell;
+use ksfraser\FrontAccounting\Investments\App\InvestmentFrontController;
+use ksfraser\FrontAccounting\Investments\App\InvestmentAppShell;
 
 $path_to_root = '../..';
 

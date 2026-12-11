@@ -16,7 +16,7 @@
     },
     "autoload": {
         "psr-4": {
-            "Ksfraser\\FrontAccounting\\Investments\\": "src/Ksfraser/FrontAccounting/Investments/"
+            "ksfraser\\FrontAccounting\\Investments\\": "src/FrontAccounting/Investments/"
         }
     },
     "autoload-dev": {
