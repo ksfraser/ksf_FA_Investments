@@ -28,6 +28,10 @@ Include Stocks, Bonds, etc into FA.
 
 ## Relationships
 
+**Tests:** UAT-INV-001
+
+**Use Cases:** `ksf_FA_Investments/ProjectDcs/UC-INV-001-track-investments.md`
+
 **Parent:** _none (root requirement)_
 
 **Children:** _none_
