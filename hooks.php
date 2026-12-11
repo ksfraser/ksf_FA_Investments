@@ -61,7 +61,7 @@ class hooks_ksf_FA_Investments extends hooks
         }
         $base = $path_to_root . '/modules/' . $this->module_name . '/index.php';
         $app->add_rapp_function(
-            3, _('Investments'), $base . '?view=loans', SA_INVESTMENT_VIEW, MENU_GL
+            3, _('Investments'), $base . '?view=loans', 'SA_INVESTMENT_VIEW', MENU_GL
         );
     }
 
