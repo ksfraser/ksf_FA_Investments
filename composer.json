@@ -34,20 +34,6 @@
         },
         "process-timeout": 0
     },
-    "repositories": [
-        {
-            "type": "path",
-            "url": "../ksf_Investments"
-        },
-        {
-            "type": "path",
-            "url": "../ksf_html"
-        },
-        {
-            "type": "path",
-            "url": "../ksf_FA_Common"
-        }
-    ],
     "extra": {
         "ksf": {
             "module-type": "fa-module"
